@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Info, Search, UserPlus, X } from 'lucide-react';
+import { Info, MessageSquare, Plus, Search, UserPlus, Video, X } from 'lucide-react';
 import { KEYPAD_KEYS } from '../data/defaults';
 import {
   Contact,
@@ -294,8 +294,8 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
   // Dynamic bottom padding so the last call row can always scroll cleanly above the keypad or FAB
   const listBottomPad = keypadOpen
     ? dialInput.length > 0
-      ? 'pb-[360px]'
-      : 'pb-[318px]'
+      ? 'pb-[405px]'
+      : 'pb-[365px]'
     : 'pb-24';
 
   return (
@@ -303,62 +303,99 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
       {/* Live Dialpad Search Header ("All Contacts") — exact match to video 00:26 - 00:28 */}
       {isDialpadSearching ? (
         <div className="flex-1 min-h-0 flex flex-col bg-black animate-screen-enter">
-          <div className="px-5 pt-4 pb-2 shrink-0 bg-black">
+          <div className="px-5 pb-2 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-4 shrink-0 bg-black">
             <h2 className="text-[16px] font-medium text-[#d4d4d8]">
               All Contacts
             </h2>
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto dialer-scroll pb-[370px]">
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-[410px]">
             {dialpadMatches.length === 0 ? (
-              <div className="px-6 py-10 text-center space-y-3">
-                <p className="text-sm text-[#8e8e93]">No matching contacts</p>
-                <button
+              <div className="pt-1">
+                <RippleButton
                   type="button"
                   onClick={() => onSaveContact(dialInput.trim())}
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-[#2b7fff] hover:underline cursor-pointer"
+                  className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
                 >
-                  <UserPlus className="w-4 h-4" />
-                  Create new contact
-                </button>
+                  <Plus className="w-[22px] h-[22px] text-zinc-200 shrink-0" />
+                  <span className="text-[16.5px] text-white">Create New Contact</span>
+                </RippleButton>
+                <RippleButton
+                  type="button"
+                  onClick={() => onSaveContact(dialInput.trim())}
+                  className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
+                >
+                  <UserPlus className="w-[20px] h-[20px] text-zinc-200 shrink-0" />
+                  <span className="text-[16.5px] text-white">Add to Existing Contact</span>
+                </RippleButton>
+                <RippleButton
+                  type="button"
+                  onClick={() => onWhatsApp(dialInput.trim())}
+                  className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
+                >
+                  <MessageSquare className="w-[20px] h-[20px] text-zinc-200 shrink-0" />
+                  <span className="text-[16.5px] text-white">Send SMS</span>
+                </RippleButton>
+                <RippleButton
+                  type="button"
+                  onClick={() => onWhatsApp(dialInput.trim())}
+                  className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
+                >
+                  <Video className="w-[21px] h-[21px] text-zinc-200 shrink-0" />
+                  <span className="text-[16.5px] text-white">Meet Video Call</span>
+                </RippleButton>
               </div>
             ) : (
               <div>
                 {dialpadMatches.map((row) => (
-                  <RippleButton
+                  <div
                     key={row.id}
-                    type="button"
-                    rippleColor="rgba(255,255,255,0.12)"
-                    onClick={() => {
-                      if (preferences.vibrate) triggerHaptic(10);
-                      onDialInputChange(row.target);
-                      onDial(row.target, row.sim);
-                    }}
-                    className="w-full px-5 py-3 flex items-center gap-3.5 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
+                    className="flex items-center hover:bg-white/[0.04] transition-colors"
                   >
-                    {row.isBalance ? (
-                      <BalanceWaveIcon className="w-10 h-10 shrink-0" />
-                    ) : (
-                      <div className="w-10 h-10 rounded-full bg-[#b9a9f5] text-white flex items-center justify-center shrink-0">
-                        <FilledPersonIcon className="w-[22px] h-[22px]" />
+                    <RippleButton
+                      type="button"
+                      rippleColor="rgba(255,255,255,0.12)"
+                      onClick={() => {
+                        if (preferences.vibrate) triggerHaptic(10);
+                        onDialInputChange(row.target);
+                        onDial(row.target, row.sim);
+                      }}
+                      className="flex-1 min-w-0 px-5 py-3 flex items-center gap-3.5 text-left cursor-pointer"
+                    >
+                      {row.isBalance ? (
+                        <BalanceWaveIcon className="w-10 h-10 shrink-0" />
+                      ) : (
+                        <div className="w-10 h-10 rounded-full bg-[#b9a9f5] text-white flex items-center justify-center shrink-0">
+                          <FilledPersonIcon className="w-[22px] h-[22px]" />
+                        </div>
+                      )}
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[17px] leading-snug text-white truncate">
+                          {renderHighlighted(row.title, dialInput)}
+                        </p>
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#8e8e93] truncate">
+                          {row.showSim && (
+                            <SimBadgeIcon
+                              slot={row.sim}
+                              className="w-[12px] h-[14px] text-[#8e8e93] shrink-0"
+                            />
+                          )}
+                          <span className="truncate tabular-nums">
+                            {row.showSim ? row.subtitle : renderHighlighted(row.subtitle, dialInput)}
+                          </span>
+                        </div>
                       </div>
+                    </RippleButton>
+                    {row.showSim && (
+                      <RippleButton
+                        type="button"
+                        onClick={() => onDialInputChange(row.target)}
+                        className="w-10 h-10 mr-3 rounded-full flex items-center justify-center text-zinc-200 hover:bg-white/10 active:scale-90 transition-all cursor-pointer shrink-0"
+                        aria-label={`Fill ${row.target}`}
+                      >
+                        <Info className="w-[21px] h-[21px] stroke-[1.6]" />
+                      </RippleButton>
                     )}
-                    <div className="min-w-0 flex-1">
-                      <p className="text-[17px] leading-snug text-white truncate">
-                        {renderHighlighted(row.title, dialInput)}
-                      </p>
-                      <div className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#8e8e93] truncate">
-                        {row.showSim && (
-                          <SimBadgeIcon
-                            slot={row.sim}
-                            className="w-[12px] h-[14px] text-[#8e8e93] shrink-0"
-                          />
-                        )}
-                        <span className="truncate tabular-nums">
-                          {row.showSim ? row.subtitle : renderHighlighted(row.subtitle, dialInput)}
-                        </span>
-                      </div>
-                    </div>
-                  </RippleButton>
+                  </div>
                 ))}
               </div>
             )}
@@ -366,8 +403,8 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
         </div>
       ) : (
         <>
-          {/* Top Action Bar with smooth scroll-linked inline Recents title */}
-          <div className="px-5 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 min-h-[48px] z-20 bg-black">
+          {/* Top Action Bar with proper status-bar clearance matching real TECNO HiOS */}
+          <div className="px-5 pb-1 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-4 flex items-center justify-between gap-2 shrink-0 min-h-[52px] z-20 bg-black">
             {!searchOpen && (
               <h1
                 className="text-[21px] font-medium tracking-[-0.015em] text-white whitespace-nowrap will-change-transform"
@@ -380,7 +417,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
               </h1>
             )}
 
-            <div className="flex items-center gap-1.5 flex-1 justify-end">
+            <div className="flex items-center gap-3 flex-1 justify-end">
               {searchOpen ? (
                 <div className="flex-1 flex items-center gap-2 bg-[#161619] rounded-full px-3 h-9 animate-screen-enter">
                   <Search className="w-4 h-4 text-zinc-400 shrink-0" />
@@ -427,37 +464,37 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
             </div>
           </div>
 
-          {/* Smooth Collapsing Large Title (exact match to video 00:06 -> 00:10) */}
+          {/* Smooth Collapsing Large Title — locked 1:1 to scroll finger movement like Android CollapsingToolbarLayout */}
           <div
-            className="overflow-hidden shrink-0 bg-black z-10 transition-[height,opacity] duration-200 hios-ease"
+            className="overflow-hidden shrink-0 bg-black z-10 will-change-[height,opacity]"
             style={{
-              height: searchOpen ? 0 : Math.max(0, 42 * (1 - collapseProgress)),
+              height: searchOpen ? 0 : Math.max(0, 50 * (1 - collapseProgress)),
               opacity: searchOpen ? 0 : Math.max(0, 1 - collapseProgress * 1.35),
             }}
             aria-hidden="true"
           >
             <div
-              className="px-6 pt-0.5 pb-1.5 will-change-transform"
+              className="px-6 pt-1 pb-2 will-change-transform"
               style={{
                 transform: `translateY(${-collapseProgress * 12}px) scale(${1 - collapseProgress * 0.14})`,
                 transformOrigin: 'left center',
               }}
             >
-              <p className="text-[31px] font-medium tracking-[-0.02em] leading-none text-white">
+              <p className="text-[32px] font-medium tracking-[-0.02em] leading-none text-white">
                 Recents
               </p>
             </div>
           </div>
 
           {/* All / Missed Calls Tabs with single persistent sliding blue underline */}
-          <div className="relative grid grid-cols-2 shrink-0 bg-black z-10 pb-1">
+          <div className="relative grid grid-cols-2 shrink-0 bg-black z-10 pb-1.5">
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className="flex flex-col items-center pt-2 pb-2 cursor-pointer active:opacity-75 transition-opacity"
+              className="flex flex-col items-center pt-2.5 pb-2 cursor-pointer active:opacity-75 transition-opacity"
             >
               <span
-                className={`text-[15.5px] font-medium transition-colors duration-200 ${
+                className={`text-[16px] font-medium transition-colors duration-200 ${
                   filter === 'all' ? 'text-white' : 'text-[#8e8e93]'
                 }`}
               >
@@ -468,10 +505,10 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
             <button
               type="button"
               onClick={() => setFilter('missed')}
-              className="flex flex-col items-center pt-2 pb-2 cursor-pointer active:opacity-75 transition-opacity"
+              className="flex flex-col items-center pt-2.5 pb-2 cursor-pointer active:opacity-75 transition-opacity"
             >
               <span
-                className={`text-[15.5px] font-medium transition-colors duration-200 ${
+                className={`text-[16px] font-medium transition-colors duration-200 ${
                   filter === 'missed' ? 'text-white' : 'text-[#8e8e93]'
                 }`}
               >
@@ -495,10 +532,10 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
             </div>
           </div>
 
-          {/* Scrollable Recents List — auto-hides keypad on scroll down like TECNO HiOS */}
+          {/* Scrollable Recents List — hidden scrollbar like native TECNO HiOS */}
           <div
             ref={scrollRef}
-            className={`flex-1 min-h-0 overflow-y-auto dialer-scroll transition-[padding] duration-200 ${listBottomPad}`}
+            className={`flex-1 min-h-0 overflow-y-auto no-scrollbar transition-[padding] duration-200 ${listBottomPad}`}
             onTouchStart={handleTouchStart}
             onTouchEnd={handleTouchEnd}
             onScroll={(e) => {
@@ -518,7 +555,12 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                 </p>
               </div>
             ) : (
-              <div key={filter} className="pt-1 animate-screen-enter">
+              <div
+                key={filter}
+                className={`pt-1.5 ${
+                  filter === 'missed' ? 'animate-tab-from-right' : 'animate-tab-from-left'
+                }`}
+              >
                 {filteredRecents.map((item) => {
                   const saved = contactByPhone.get(item.target.replace(/\s+/g, ''));
                   const title = item.label ?? saved?.name ?? item.target;
@@ -539,7 +581,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                         type="button"
                         rippleColor="rgba(255,255,255,0.12)"
                         onClick={() => onDial(item.target, item.sim)}
-                        className="flex-1 min-w-0 flex items-center gap-3.5 text-left pl-5 pr-2 py-3 cursor-pointer"
+                        className="flex-1 min-w-0 flex items-center gap-3.5 text-left pl-5 pr-2 py-4 cursor-pointer"
                       >
                         <div className="w-5 flex items-center justify-center shrink-0 self-start mt-1.5">
                           <CallDirectionIcon direction={item.direction} />
@@ -603,9 +645,9 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
         </>
       )}
 
-      {/* Sliding Bottom TECNO HiOS Keypad Sheet (exact match to video 00:06, 00:14, 00:25 - 00:29) */}
+      {/* Sliding Bottom TECNO HiOS Keypad Sheet (exact height, key rhythm, and flat green buttons) */}
       <div
-        className={`hios-keypad-sheet absolute inset-x-0 bottom-0 z-20 bg-black border-t border-white/[0.08] pt-1 pb-3 px-4 select-none ${
+        className={`hios-keypad-sheet absolute inset-x-0 bottom-0 z-20 bg-black border-t border-white/[0.1] pt-2 pb-5 px-4 select-none ${
           keypadOpen
             ? 'translate-y-0 opacity-100 pointer-events-auto'
             : 'translate-y-full opacity-0 pointer-events-none'
@@ -649,7 +691,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
           </div>
         </div>
 
-        {/* Classic 3-Column Borderless HiOS Telephone Keypad with Android tap ripples */}
+        {/* Classic 3-Column Borderless HiOS Telephone Keypad — taller rhythm matching real TECNO screenshot */}
         <div className="grid grid-cols-3 gap-x-2">
           {KEYPAD_KEYS.map((key) => {
             const isZero = key.digit === '0';
@@ -675,21 +717,21 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                     : undefined
                 }
                 onContextMenu={(e) => e.preventDefault()}
-                className="h-[55px] rounded-full flex flex-col items-center justify-center active:scale-[0.93] transition-transform duration-100 cursor-pointer"
+                className="h-[64px] rounded-full flex flex-col items-center justify-center active:scale-[0.93] transition-transform duration-100 cursor-pointer"
                 aria-label={isZero ? '0, hold for plus' : key.digit}
               >
                 <span
                   className={`font-normal text-white leading-none tabular-nums ${
                     isStar
-                      ? 'text-[34px] translate-y-[4px]'
+                      ? 'text-[36px] translate-y-[4px]'
                       : isHash
-                      ? 'text-[27px]'
-                      : 'text-[29px]'
+                      ? 'text-[28px]'
+                      : 'text-[31px]'
                   }`}
                 >
                   {key.digit}
                 </span>
-                <span className="h-[13px] mt-0.5 flex items-center justify-center text-[10px] font-medium tracking-[0.06em] text-[#9e9ea4]">
+                <span className="h-[14px] mt-1 flex items-center justify-center text-[10.5px] font-medium tracking-[0.06em] text-[#9e9ea4]">
                   {isOne ? (
                     <VoicemailTapeIcon className="w-[18px] h-[10px] text-[#9e9ea4]" />
                   ) : isZero ? (
@@ -705,16 +747,16 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
           })}
         </div>
 
-        {/* Action Row: Split Green SIM 1 | SIM 2 Pill + optional WhatsApp Circle (leaves space on right for the single morphing keypad toggle button) */}
+        {/* Action Row: Flat HiOS green split SIM 1 | SIM 2 pill + flat WhatsApp circle (no outer glow) */}
         <div
-          className={`mt-2.5 grid grid-cols-[1fr_auto_1fr] items-center gap-3 transition-transform duration-300 hios-ease ${
+          className={`mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 transition-transform duration-300 hios-ease ${
             keypadOpen ? 'translate-y-0' : 'translate-y-4'
           }`}
         >
           <div />
 
-          <div className="flex items-center gap-3.5">
-            <div className="flex h-[48px] rounded-full overflow-hidden bg-[#20d15d] shadow-[0_6px_18px_-6px_rgba(32,209,93,0.45)]">
+          <div className="flex items-center gap-4">
+            <div className="flex h-[48px] rounded-full overflow-hidden bg-[#20d15d]">
               <RippleButton
                 type="button"
                 rippleColor="rgba(255, 255, 255, 0.34)"
@@ -724,14 +766,14 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   if (preferences.vibrate) triggerHaptic(16);
                   onDial(target, 1);
                 }}
-                className="w-[68px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
+                className="w-[72px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
                 aria-label={`Simulate call or USSD on SIM 1 (${simProfiles[1].shortName})`}
                 title={`SIM 1 · ${simProfiles[1].shortName}`}
               >
                 <SimCallHandset slot={1} className="w-[26px] h-[24px]" />
               </RippleButton>
 
-              <div className="w-px h-full bg-white/30" aria-hidden="true" />
+              <div className="w-px h-full bg-white/25" aria-hidden="true" />
 
               <RippleButton
                 type="button"
@@ -742,7 +784,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   if (preferences.vibrate) triggerHaptic(16);
                   onDial(target, 2);
                 }}
-                className="w-[68px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
+                className="w-[72px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
                 aria-label={`Simulate call or USSD on SIM 2 (${simProfiles[2].shortName})`}
                 title={`SIM 2 · ${simProfiles[2].shortName}`}
               >
@@ -755,7 +797,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                 type="button"
                 rippleColor="rgba(255, 255, 255, 0.34)"
                 onClick={() => onWhatsApp(dialInput.trim() || '+251711048293')}
-                className="w-[48px] h-[48px] rounded-full bg-[#20d15d] hover:bg-[#2ce06a] active:scale-[0.92] text-white flex items-center justify-center transition-transform cursor-pointer shadow-[0_6px_18px_-6px_rgba(32,209,93,0.45)] shrink-0"
+                className="w-[48px] h-[48px] rounded-full bg-[#20d15d] hover:bg-[#2ce06a] active:scale-[0.92] text-white flex items-center justify-center transition-transform cursor-pointer shrink-0"
                 aria-label="Simulated WhatsApp shortcut"
                 title="WhatsApp shortcut (offline simulation)"
               >
@@ -768,9 +810,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
         </div>
       </div>
 
-      {/* Single Persistent Morphing Keypad Button (exact circled feature in both screenshots):
-          - Keypad OPEN: transparent bg, white 10-dot icon aligned right of WhatsApp button
-          - Keypad CLOSED: dark #2a2a2f circle, blue 9-dot icon lifted smoothly over call log */}
+      {/* Single Persistent Morphing Keypad Button aligned dead-center beside the WhatsApp circle */}
       <RippleButton
         type="button"
         rippleColor={keypadOpen ? 'rgba(255, 255, 255, 0.22)' : 'rgba(77, 163, 255, 0.34)'}
@@ -778,10 +818,10 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
           if (preferences.vibrate) triggerHaptic(10);
           onToggleKeypad();
         }}
-        className={`absolute right-4 bottom-3 z-30 w-[52px] h-[52px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-all duration-300 hios-ease ${
+        className={`absolute right-4 bottom-[18px] z-30 w-[52px] h-[52px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-all duration-300 hios-ease ${
           keypadOpen
             ? 'translate-y-0 bg-transparent text-white hover:bg-white/10 shadow-none'
-            : '-translate-y-2.5 bg-[#2a2a2f] text-[#4da3ff] hover:bg-[#35353b] shadow-[0_10px_28px_-6px_rgba(0,0,0,0.85)]'
+            : '-translate-y-1.5 bg-[#2a2a2f] text-[#4da3ff] hover:bg-[#35353b] shadow-[0_10px_28px_-6px_rgba(0,0,0,0.85)]'
         }`}
         aria-label={keypadOpen ? 'Hide keypad' : 'Show keypad'}
         title={keypadOpen ? 'Hide keypad' : 'Show keypad'}
@@ -789,7 +829,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
         <KeypadDotsIcon
           showTail={keypadOpen}
           className={`w-[24px] h-[24px] transition-transform duration-300 hios-ease ${
-            keypadOpen ? 'scale-95 rotate-0' : 'scale-100 rotate-0'
+            keypadOpen ? 'scale-95' : 'scale-100'
           }`}
         />
       </RippleButton>

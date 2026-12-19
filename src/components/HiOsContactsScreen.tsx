@@ -94,8 +94,8 @@ export const HiOsContactsScreen: React.FC<HiOsContactsScreenProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-black text-white relative overflow-hidden">
-      {/* Top Action Bar with smooth scroll-linked inline Contacts title */}
-      <div className="px-5 pt-3 pb-1 flex items-center justify-between gap-2 shrink-0 min-h-[50px] z-20 bg-black">
+      {/* Top Action Bar with proper status-bar clearance matching real TECNO HiOS */}
+      <div className="px-5 pb-1 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-4 flex items-center justify-between gap-2 shrink-0 min-h-[52px] z-20 bg-black">
         {!searchOpen && (
           <h1
             className="text-[21px] font-medium tracking-[-0.015em] text-white whitespace-nowrap will-change-transform"
@@ -108,7 +108,7 @@ export const HiOsContactsScreen: React.FC<HiOsContactsScreenProps> = ({
           </h1>
         )}
 
-        <div className="flex items-center gap-1.5 flex-1 justify-end">
+        <div className="flex items-center gap-3 flex-1 justify-end">
           {searchOpen ? (
             <div className="flex-1 flex items-center gap-2 bg-[#161619] rounded-full px-3 h-9 animate-screen-enter">
               <Search className="w-4 h-4 text-zinc-400 shrink-0" />

@@ -461,7 +461,7 @@ export default function App() {
           {!settingsOpen && (
             <nav
               aria-label="Dialer navigation"
-              className="h-[60px] shrink-0 bg-black border-t border-white/[0.08] grid grid-cols-2 items-center pb-[env(safe-area-inset-bottom)] z-30"
+              className="min-h-[60px] pt-1 pb-[max(env(safe-area-inset-bottom),0.375rem)] shrink-0 bg-black border-t border-white/[0.08] grid grid-cols-2 items-center z-30"
             >
               <RippleButton
                 type="button"

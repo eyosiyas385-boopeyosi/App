@@ -130,6 +130,36 @@
   animation: hios-screen-enter 200ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+@keyframes hios-tab-from-right {
+  from {
+    opacity: 0.35;
+    transform: translateX(26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes hios-tab-from-left {
+  from {
+    opacity: 0.35;
+    transform: translateX(-26px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.animate-tab-from-right {
+  animation: hios-tab-from-right 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.animate-tab-from-left {
+  animation: hios-tab-from-left 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 @keyframes ussd-enter {
   from {
     opacity: 0;
@@ -199,6 +229,8 @@
   .animate-hios-ripple,
   .animate-nav-pop,
   .animate-screen-enter,
+  .animate-tab-from-right,
+  .animate-tab-from-left,
   .animate-ussd-enter,
   .animate-ussd-page,
   .animate-two-dot-spin {

@@ -148,8 +148,8 @@ export const HiOsSettingsScreen: React.FC<HiOsSettingsScreenProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-black text-white overflow-hidden animate-screen-enter">
-      {/* Top Bar matching TECNO HiOS Settings */}
-      <header className="h-[58px] px-3 flex items-center gap-2 shrink-0 bg-black">
+      {/* Top Bar matching TECNO HiOS Settings with status-bar clearance */}
+      <header className="pb-2 px-3 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-3 flex items-center gap-2 shrink-0 bg-black">
         <RippleButton
           type="button"
           onClick={() => (page === 'root' ? onBack() : setPage('root'))}
