@@ -1,0 +1,6 @@
+{
+  "name": "Offline USSD Dialer",
+  "description": "An offline TECNO-style phone dialer and interactive dual-SIM USSD simulator with custom menus, recent history, saved contacts, and downloadable Kotlin Jetpack Compose Android source code.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

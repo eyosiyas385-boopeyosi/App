@@ -1,0 +1,139 @@
+import { DEFAULT_APP_STATE, DEFAULT_BANK_PROFILE, isUssdCode } from '../data/defaults';
+import { AppState, RecentRecord } from '../types/dialer';
+
+const STORAGE_KEY = 'tecno_offline_dialer_state_v5';
+
+function isValidCallEntry(item: Partial<RecentRecord>): boolean {
+  if (!item.target) return false;
+  // Strictly calls only — never store or migrate USSD codes into Recents
+  if ((item as { kind?: string }).kind === 'ussd') return false;
+  if ((item as { direction?: string }).direction === 'ussd') return false;
+  if (isUssdCode(item.target)) return false;
+  return true;
+}
+
+function normalizeRecent(item: Partial<RecentRecord>, index: number): RecentRecord {
+  const dir = item.direction;
+  const direction: RecentRecord['direction'] =
+    dir === 'incoming' || dir === 'missed' || dir === 'outgoing'
+      ? dir
+      : 'outgoing';
+  return {
+    id: item.id ?? `r-legacy-${index}`,
+    target: item.target ?? '',
+    label: item.label,
+    location: item.location ?? 'Unknown',
+    direction,
+    hd: Boolean(item.hd),
+    hideSimBadge: Boolean(item.hideSimBadge),
+    missedCount:
+      typeof item.missedCount === 'number' && item.missedCount > 1
+        ? item.missedCount
+        : undefined,
+    sim: item.sim === 2 ? 2 : 1,
+    timestamp: typeof item.timestamp === 'number' ? item.timestamp : Date.now(),
+    responsePreview: item.responsePreview ?? '',
+    durationSec: item.durationSec,
+  };
+}
+
+export function loadAppState(): AppState {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return DEFAULT_APP_STATE;
+    const parsed = JSON.parse(raw) as Partial<AppState>;
+    const rawRecents = Array.isArray(parsed.recents) ? parsed.recents : DEFAULT_APP_STATE.recents;
+    return {
+      simProfiles: parsed.simProfiles ?? DEFAULT_APP_STATE.simProfiles,
+      bankProfile: {
+        ...DEFAULT_BANK_PROFILE,
+        ...(parsed.bankProfile ?? {}),
+      },
+      ussdMenus: Array.isArray(parsed.ussdMenus) ? parsed.ussdMenus : DEFAULT_APP_STATE.ussdMenus,
+      recents: rawRecents.filter(isValidCallEntry).map(normalizeRecent),
+      contacts: Array.isArray(parsed.contacts) ? parsed.contacts : DEFAULT_APP_STATE.contacts,
+      preferences: {
+        ...DEFAULT_APP_STATE.preferences,
+        ...(parsed.preferences ?? {}),
+        blockedNumbers: Array.isArray(parsed.preferences?.blockedNumbers)
+          ? parsed.preferences.blockedNumbers
+          : DEFAULT_APP_STATE.preferences.blockedNumbers,
+      },
+    };
+  } catch {
+    return DEFAULT_APP_STATE;
+  }
+}
+
+export function saveAppState(state: AppState): void {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // Ignore quota errors gracefully
+  }
+}
+
+/** Exact single-line MM/DD date format matching the TECNO HiOS screenshot (e.g. 12/18) */
+export function formatMmDd(timestamp: number): string {
+  const d = new Date(timestamp);
+  const mm = String(d.getMonth() + 1).padStart(2, '0');
+  const dd = String(d.getDate()).padStart(2, '0');
+  return `${mm}/${dd}`;
+}
+
+/** Returns stacked 2-line time (02:47 / AM) for today's calls, or MM/DD for older calls */
+export function formatRecentTimestamp(timestamp: number): {
+  primary: string;
+  secondary?: string;
+} {
+  const d = new Date(timestamp);
+  const now = new Date();
+  const isToday =
+    d.getFullYear() === now.getFullYear() &&
+    d.getMonth() === now.getMonth() &&
+    d.getDate() === now.getDate();
+
+  if (!isToday) {
+    return { primary: formatMmDd(timestamp) };
+  }
+
+  let hours = d.getHours();
+  const meridiem = hours >= 12 ? 'PM' : 'AM';
+  hours = hours % 12;
+  if (hours === 0) hours = 12;
+  const hh = String(hours).padStart(2, '0');
+  const min = String(d.getMinutes()).padStart(2, '0');
+  return { primary: `${hh}:${min}`, secondary: meridiem };
+}
+
+export function formatFullDateTime(timestamp: number): string {
+  return new Date(timestamp).toLocaleString(undefined, {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+export function matchesT9(text: string, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return false;
+  if (text.toLowerCase().includes(q)) return true;
+
+  const map: Record<string, string> = {
+    a: '2', b: '2', c: '2',
+    d: '3', e: '3', f: '3',
+    g: '4', h: '4', i: '4',
+    j: '5', k: '5', l: '5',
+    m: '6', n: '6', o: '6',
+    p: '7', q: '7', r: '7', s: '7',
+    t: '8', u: '8', v: '8',
+    w: '9', x: '9', y: '9', z: '9',
+  };
+  const digits = text
+    .toLowerCase()
+    .split('')
+    .map((ch) => map[ch] ?? ch)
+    .join('');
+  return digits.includes(q);
+}
