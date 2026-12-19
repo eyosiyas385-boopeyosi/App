@@ -36,11 +36,23 @@ jobs:
 
       - name: Accept licenses and install SDK
         run: |
-          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses
-          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" \
+          SDKMANAGER="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+
+          yes | "$SDKMANAGER" --licenses
+
+          "$SDKMANAGER" --channel=3 \
             "platform-tools" \
-            "platforms;android-37" \
-            "build-tools;36.0.0"
+            "platforms;android-37.0" \
+            "build-tools;37.0.0"
+
+      - name: Fix Android SDK platform directory
+        run: |
+          if [ -d "$ANDROID_HOME/platforms/android-37.0" ] && \
+             [ ! -e "$ANDROID_HOME/platforms/android-37" ]; then
+            ln -s android-37.0 "$ANDROID_HOME/platforms/android-37"
+          fi
+
+          ls -la "$ANDROID_HOME/platforms/"
 
       - name: Install dependencies
         run: npm ci
@@ -62,3 +74,4 @@ jobs:
         with:
           name: Sa-App-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
