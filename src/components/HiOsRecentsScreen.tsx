@@ -286,16 +286,16 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
 
   const displayFontSize =
     dialInput.length > 15
-      ? 'text-[22px]'
+      ? 'text-[19px]'
       : dialInput.length > 11
-      ? 'text-[27px]'
-      : 'text-[31px]';
+      ? 'text-[23px]'
+      : 'text-[27px]';
 
   // Dynamic bottom padding so the last call row can always scroll cleanly above the keypad or FAB
   const listBottomPad = keypadOpen
     ? dialInput.length > 0
-      ? 'pb-[405px]'
-      : 'pb-[365px]'
+      ? 'pb-[min(410px,58dvh)]'
+      : 'pb-[min(365px,53dvh)]'
     : 'pb-24';
 
   return (
@@ -303,12 +303,12 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
       {/* Live Dialpad Search Header ("All Contacts") — exact match to video 00:26 - 00:28 */}
       {isDialpadSearching ? (
         <div className="flex-1 min-h-0 flex flex-col bg-black animate-screen-enter">
-          <div className="px-5 pb-2 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-4 shrink-0 bg-black">
-            <h2 className="text-[16px] font-medium text-[#d4d4d8]">
+          <div className="px-5 pb-2 pt-[max(env(safe-area-inset-top),1.25rem)] lg:pt-4 shrink-0 bg-black">
+            <h2 className="text-[14.5px] font-medium text-[#d4d4d8]">
               All Contacts
             </h2>
           </div>
-          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-[410px]">
+          <div className="flex-1 min-h-0 overflow-y-auto no-scrollbar pb-[min(410px,58dvh)]">
             {dialpadMatches.length === 0 ? (
               <div className="pt-1">
                 <RippleButton
@@ -317,7 +317,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
                 >
                   <Plus className="w-[22px] h-[22px] text-zinc-200 shrink-0" />
-                  <span className="text-[16.5px] text-white">Create New Contact</span>
+                  <span className="text-[15px] text-white">Create New Contact</span>
                 </RippleButton>
                 <RippleButton
                   type="button"
@@ -325,7 +325,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
                 >
                   <UserPlus className="w-[20px] h-[20px] text-zinc-200 shrink-0" />
-                  <span className="text-[16.5px] text-white">Add to Existing Contact</span>
+                  <span className="text-[15px] text-white">Add to Existing Contact</span>
                 </RippleButton>
                 <RippleButton
                   type="button"
@@ -333,7 +333,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
                 >
                   <MessageSquare className="w-[20px] h-[20px] text-zinc-200 shrink-0" />
-                  <span className="text-[16.5px] text-white">Send SMS</span>
+                  <span className="text-[15px] text-white">Send SMS</span>
                 </RippleButton>
                 <RippleButton
                   type="button"
@@ -341,7 +341,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   className="w-full px-5 py-3.5 flex items-center gap-4 text-left hover:bg-white/[0.04] cursor-pointer"
                 >
                   <Video className="w-[21px] h-[21px] text-zinc-200 shrink-0" />
-                  <span className="text-[16.5px] text-white">Meet Video Call</span>
+                  <span className="text-[15px] text-white">Meet Video Call</span>
                 </RippleButton>
               </div>
             ) : (
@@ -369,10 +369,10 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
-                        <p className="text-[17px] leading-snug text-white truncate">
+                        <p className="text-[15.5px] leading-snug text-white truncate">
                           {renderHighlighted(row.title, dialInput)}
                         </p>
-                        <div className="flex items-center gap-1.5 mt-0.5 text-[13.5px] text-[#8e8e93] truncate">
+                        <div className="flex items-center gap-1.5 mt-0.5 text-[12px] text-[#8e8e93] truncate">
                           {row.showSim && (
                             <SimBadgeIcon
                               slot={row.sim}
@@ -403,11 +403,11 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
         </div>
       ) : (
         <>
-          {/* Top Action Bar with proper status-bar clearance matching real TECNO HiOS */}
-          <div className="px-5 pb-1 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-4 flex items-center justify-between gap-2 shrink-0 min-h-[52px] z-20 bg-black">
+          {/* Top Action Bar with adaptive status-bar / punch-hole clearance for all Android phones */}
+          <div className="px-5 pb-1 pt-[max(env(safe-area-inset-top),1.25rem)] lg:pt-4 flex items-center justify-between gap-2 shrink-0 min-h-[50px] z-20 bg-black">
             {!searchOpen && (
               <h1
-                className="text-[21px] font-medium tracking-[-0.015em] text-white whitespace-nowrap will-change-transform"
+                className="text-[19px] font-medium tracking-[-0.015em] text-white whitespace-nowrap will-change-transform"
                 style={{
                   opacity: collapseProgress,
                   transform: `translateY(${(1 - collapseProgress) * 10}px)`,
@@ -480,7 +480,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                 transformOrigin: 'left center',
               }}
             >
-              <p className="text-[32px] font-medium tracking-[-0.02em] leading-none text-white">
+              <p className="text-[28px] font-medium tracking-[-0.02em] leading-none text-white">
                 Recents
               </p>
             </div>
@@ -494,7 +494,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
               className="flex flex-col items-center pt-2.5 pb-2 cursor-pointer active:opacity-75 transition-opacity"
             >
               <span
-                className={`text-[16px] font-medium transition-colors duration-200 ${
+                className={`text-[14.5px] font-medium transition-colors duration-200 ${
                   filter === 'all' ? 'text-white' : 'text-[#8e8e93]'
                 }`}
               >
@@ -508,7 +508,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
               className="flex flex-col items-center pt-2.5 pb-2 cursor-pointer active:opacity-75 transition-opacity"
             >
               <span
-                className={`text-[16px] font-medium transition-colors duration-200 ${
+                className={`text-[14.5px] font-medium transition-colors duration-200 ${
                   filter === 'missed' ? 'text-white' : 'text-[#8e8e93]'
                 }`}
               >
@@ -589,7 +589,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
 
                         <div className="min-w-0 flex-1">
                           <p
-                            className={`text-[18px] leading-[1.2] tracking-[-0.01em] truncate tabular-nums ${
+                            className={`text-[16px] leading-[1.2] tracking-[-0.01em] truncate tabular-nums ${
                               isMissed ? 'text-[#f05252]' : 'text-white'
                             }`}
                           >
@@ -597,11 +597,11 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                           </p>
                           {/* Exact video detail: grouped missed count "(4)" on second line in red */}
                           {isMissed && item.missedCount && item.missedCount > 1 && (
-                            <p className="text-[16px] leading-[1.15] text-[#f05252] tabular-nums mt-0.5">
+                            <p className="text-[14px] leading-[1.15] text-[#f05252] tabular-nums mt-0.5">
                               ({item.missedCount})
                             </p>
                           )}
-                          <div className="flex items-center gap-1.5 mt-1 text-[13.5px] text-[#8e8e93]">
+                          <div className="flex items-center gap-1.5 mt-1 text-[12px] text-[#8e8e93]">
                             {!item.hideSimBadge && (
                               <SimBadgeIcon
                                 slot={item.sim}
@@ -618,12 +618,12 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
 
                       <div className="flex items-center gap-3 shrink-0 pr-5 pl-1">
                         {timeObj.secondary ? (
-                          <div className="text-right text-[13px] leading-[1.2] text-[#8e8e93] tabular-nums whitespace-nowrap">
+                          <div className="text-right text-[11.5px] leading-[1.2] text-[#8e8e93] tabular-nums whitespace-nowrap">
                             <div>{timeObj.primary}</div>
                             <div>{timeObj.secondary}</div>
                           </div>
                         ) : (
-                          <span className="text-[13.5px] text-[#8e8e93] tabular-nums whitespace-nowrap">
+                          <span className="text-[12px] text-[#8e8e93] tabular-nums whitespace-nowrap">
                             {timeObj.primary}
                           </span>
                         )}
@@ -645,9 +645,9 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
         </>
       )}
 
-      {/* Sliding Bottom TECNO HiOS Keypad Sheet (exact height, key rhythm, and flat green buttons) */}
+      {/* Sliding Bottom TECNO HiOS Keypad Sheet — fluid heights for all Android aspect ratios */}
       <div
-        className={`hios-keypad-sheet absolute inset-x-0 bottom-0 z-20 bg-black border-t border-white/[0.1] pt-2 pb-5 px-4 select-none ${
+        className={`hios-keypad-sheet absolute inset-x-0 bottom-0 z-20 bg-black border-t border-white/[0.1] pt-1.5 pb-[clamp(0.75rem,1.8dvh,1.25rem)] px-3 min-[380px]:px-4 select-none ${
           keypadOpen
             ? 'translate-y-0 opacity-100 pointer-events-auto'
             : 'translate-y-full opacity-0 pointer-events-none'
@@ -717,25 +717,25 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                     : undefined
                 }
                 onContextMenu={(e) => e.preventDefault()}
-                className="h-[64px] rounded-full flex flex-col items-center justify-center active:scale-[0.93] transition-transform duration-100 cursor-pointer"
+                className="h-[clamp(48px,7.5dvh,62px)] rounded-full flex flex-col items-center justify-center active:scale-[0.93] transition-transform duration-100 cursor-pointer"
                 aria-label={isZero ? '0, hold for plus' : key.digit}
               >
                 <span
                   className={`font-normal text-white leading-none tabular-nums ${
                     isStar
-                      ? 'text-[36px] translate-y-[4px]'
+                      ? 'text-[31px] translate-y-[3px]'
                       : isHash
-                      ? 'text-[28px]'
-                      : 'text-[31px]'
+                      ? 'text-[24px]'
+                      : 'text-[27px]'
                   }`}
                 >
                   {key.digit}
                 </span>
-                <span className="h-[14px] mt-1 flex items-center justify-center text-[10.5px] font-medium tracking-[0.06em] text-[#9e9ea4]">
+                <span className="h-[13px] mt-1 flex items-center justify-center text-[9.5px] font-medium tracking-[0.06em] text-[#9e9ea4]">
                   {isOne ? (
-                    <VoicemailTapeIcon className="w-[18px] h-[10px] text-[#9e9ea4]" />
+                    <VoicemailTapeIcon className="w-[17px] h-[9px] text-[#9e9ea4]" />
                   ) : isZero ? (
-                    <span className="text-[16px] leading-none font-normal text-[#c7c7cc] -mt-0.5">
+                    <span className="text-[14px] leading-none font-normal text-[#c7c7cc] -mt-0.5">
                       +
                     </span>
                   ) : (
@@ -747,16 +747,16 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
           })}
         </div>
 
-        {/* Action Row: Flat HiOS green split SIM 1 | SIM 2 pill + flat WhatsApp circle (no outer glow) */}
+        {/* Action Row: Flat HiOS green split SIM 1 | SIM 2 pill + flat WhatsApp circle (responsive for 320px+ Android widths) */}
         <div
-          className={`mt-4 grid grid-cols-[1fr_auto_1fr] items-center gap-3 transition-transform duration-300 hios-ease ${
+          className={`mt-[clamp(0.5rem,1.5dvh,1rem)] grid grid-cols-[1fr_auto_1fr] items-center gap-2 min-[380px]:gap-3 transition-transform duration-300 hios-ease ${
             keypadOpen ? 'translate-y-0' : 'translate-y-4'
           }`}
         >
           <div />
 
-          <div className="flex items-center gap-4">
-            <div className="flex h-[48px] rounded-full overflow-hidden bg-[#20d15d]">
+          <div className="flex items-center gap-2.5 min-[380px]:gap-4">
+            <div className="flex h-[44px] min-[380px]:h-[48px] rounded-full overflow-hidden bg-[#20d15d]">
               <RippleButton
                 type="button"
                 rippleColor="rgba(255, 255, 255, 0.34)"
@@ -766,11 +766,11 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   if (preferences.vibrate) triggerHaptic(16);
                   onDial(target, 1);
                 }}
-                className="w-[72px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
+                className="w-[62px] min-[380px]:w-[72px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
                 aria-label={`Simulate call or USSD on SIM 1 (${simProfiles[1].shortName})`}
                 title={`SIM 1 · ${simProfiles[1].shortName}`}
               >
-                <SimCallHandset slot={1} className="w-[26px] h-[24px]" />
+                <SimCallHandset slot={1} className="w-[24px] h-[22px] min-[380px]:w-[26px] min-[380px]:h-[24px]" />
               </RippleButton>
 
               <div className="w-px h-full bg-white/25" aria-hidden="true" />
@@ -784,11 +784,11 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                   if (preferences.vibrate) triggerHaptic(16);
                   onDial(target, 2);
                 }}
-                className="w-[72px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
+                className="w-[62px] min-[380px]:w-[72px] h-full flex items-center justify-center text-white active:scale-[0.94] transition-transform cursor-pointer"
                 aria-label={`Simulate call or USSD on SIM 2 (${simProfiles[2].shortName})`}
                 title={`SIM 2 · ${simProfiles[2].shortName}`}
               >
-                <SimCallHandset slot={2} className="w-[26px] h-[24px]" />
+                <SimCallHandset slot={2} className="w-[24px] h-[22px] min-[380px]:w-[26px] min-[380px]:h-[24px]" />
               </RippleButton>
             </div>
 
@@ -797,16 +797,16 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
                 type="button"
                 rippleColor="rgba(255, 255, 255, 0.34)"
                 onClick={() => onWhatsApp(dialInput.trim() || '+251711048293')}
-                className="w-[48px] h-[48px] rounded-full bg-[#20d15d] hover:bg-[#2ce06a] active:scale-[0.92] text-white flex items-center justify-center transition-transform cursor-pointer shrink-0"
+                className="w-[44px] h-[44px] min-[380px]:w-[48px] min-[380px]:h-[48px] rounded-full bg-[#20d15d] hover:bg-[#2ce06a] active:scale-[0.92] text-white flex items-center justify-center transition-transform cursor-pointer shrink-0"
                 aria-label="Simulated WhatsApp shortcut"
                 title="WhatsApp shortcut (offline simulation)"
               >
-                <WhatsAppIcon className="w-[24px] h-[24px]" />
+                <WhatsAppIcon className="w-[22px] h-[22px] min-[380px]:w-[24px] min-[380px]:h-[24px]" />
               </RippleButton>
             )}
           </div>
 
-          <div className="w-[48px]" aria-hidden="true" />
+          <div className="w-[44px] min-[380px]:w-[48px]" aria-hidden="true" />
         </div>
       </div>
 
@@ -818,7 +818,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
           if (preferences.vibrate) triggerHaptic(10);
           onToggleKeypad();
         }}
-        className={`absolute right-4 bottom-[18px] z-30 w-[52px] h-[52px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-all duration-300 hios-ease ${
+        className={`absolute right-2.5 min-[380px]:right-4 bottom-[clamp(10px,1.7dvh,18px)] z-30 w-[48px] h-[48px] min-[380px]:w-[52px] min-[380px]:h-[52px] rounded-full flex items-center justify-center cursor-pointer active:scale-90 transition-all duration-300 hios-ease ${
           keypadOpen
             ? 'translate-y-0 bg-transparent text-white hover:bg-white/10 shadow-none'
             : '-translate-y-1.5 bg-[#2a2a2f] text-[#4da3ff] hover:bg-[#35353b] shadow-[0_10px_28px_-6px_rgba(0,0,0,0.85)]'
@@ -828,7 +828,7 @@ export const HiOsRecentsScreen: React.FC<HiOsRecentsScreenProps> = ({
       >
         <KeypadDotsIcon
           showTail={keypadOpen}
-          className={`w-[24px] h-[24px] transition-transform duration-300 hios-ease ${
+          className={`w-[23px] h-[23px] min-[380px]:w-[24px] min-[380px]:h-[24px] transition-transform duration-300 hios-ease ${
             keypadOpen ? 'scale-95' : 'scale-100'
           }`}
         />

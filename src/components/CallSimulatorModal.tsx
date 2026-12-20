@@ -31,7 +31,7 @@ export const CallSimulatorModal: React.FC<CallSimulatorModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between py-14 px-6 animate-ussd-enter"
+      className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between pt-[max(env(safe-area-inset-top),3.5rem)] pb-[max(env(safe-area-inset-bottom),3.5rem)] px-6 animate-ussd-enter"
       role="dialog"
       aria-modal="true"
       aria-label="Simulated Offline Call"

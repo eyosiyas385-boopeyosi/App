@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import { AndroidSourcePanel } from './components/AndroidSourcePanel';
 import { CallInfoModal } from './components/CallInfoModal';
@@ -12,6 +12,10 @@ import { HiOsSettingsScreen } from './components/HiOsSettingsScreen';
 import { MenuBuilderPanel } from './components/MenuBuilderPanel';
 import { RippleButton } from './components/RippleButton';
 import { SimProfilesPanel } from './components/SimProfilesPanel';
+import {
+  SmsNotificationBanner,
+  SmsNotificationData,
+} from './components/SmsNotificationBanner';
 import { UssdSimulatorModal } from './components/UssdSimulatorModal';
 import { WhatsAppSimModal } from './components/WhatsAppSimModal';
 import { DEFAULT_APP_STATE, formatDataAmount, isUssdCode } from './data/defaults';
@@ -49,10 +53,29 @@ export default function App() {
   const [selectedRecent, setSelectedRecent] = useState<RecentRecord | null>(null);
   const [whatsAppTarget, setWhatsAppTarget] = useState<string | null>(null);
   const [menuCodePrefill, setMenuCodePrefill] = useState<string | null>(null);
+  const [smsNotification, setSmsNotification] = useState<SmsNotificationData | null>(null);
+  const smsDelayTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     saveAppState(state);
   }, [state]);
+
+  useEffect(() => {
+    return () => {
+      if (smsDelayTimerRef.current) window.clearTimeout(smsDelayTimerRef.current);
+    };
+  }, []);
+
+  const handleScheduleSms = useCallback((sender: string, body: string, delayMs: number) => {
+    if (smsDelayTimerRef.current) window.clearTimeout(smsDelayTimerRef.current);
+    smsDelayTimerRef.current = window.setTimeout(() => {
+      setSmsNotification({
+        id: `sms-${Date.now()}`,
+        sender,
+        body,
+      });
+    }, delayMs);
+  }, []);
 
   const contactByPhone = useMemo(() => {
     const map = new Map<string, Contact>();
@@ -405,6 +428,15 @@ export default function App() {
           aria-label="TECNO Offline Dialer"
           className="flex flex-col h-full min-h-0 max-h-dvh lg:h-[780px] lg:max-h-[780px] lg:rounded-[34px] bg-black lg:border lg:border-white/[0.12] overflow-hidden relative"
         >
+          {/* Exact Android Heads-Up CBE SMS Notification Banner — sits over Recents header above All / Missed Calls, stays visible even after USSD closes */}
+          {smsNotification && (
+            <SmsNotificationBanner
+              key={smsNotification.id}
+              notification={smsNotification}
+              onDismiss={() => setSmsNotification(null)}
+            />
+          )}
+
           <div
             key={settingsOpen ? 'settings' : activeTab}
             className="flex-1 min-h-0 flex flex-col overflow-hidden bg-black animate-screen-enter relative"
@@ -461,7 +493,7 @@ export default function App() {
           {!settingsOpen && (
             <nav
               aria-label="Dialer navigation"
-              className="min-h-[60px] pt-1 pb-[max(env(safe-area-inset-bottom),0.375rem)] shrink-0 bg-black border-t border-white/[0.08] grid grid-cols-2 items-center z-30"
+              className="min-h-[60px] pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shrink-0 bg-black border-t border-white/[0.08] grid grid-cols-2 items-center z-30"
             >
               <RippleButton
                 type="button"
@@ -477,7 +509,7 @@ export default function App() {
                 <span className={activeTab === 'recents' ? 'animate-nav-pop inline-flex' : 'inline-flex'}>
                   <FilledClockIcon className="w-[23px] h-[23px]" />
                 </span>
-                <span className="text-[11px] font-medium leading-none mt-0.5">
+                <span className="text-[10px] font-medium leading-none mt-0.5">
                   Recents
                 </span>
               </RippleButton>
@@ -496,7 +528,7 @@ export default function App() {
                 <span className={activeTab === 'contacts' ? 'animate-nav-pop inline-flex' : 'inline-flex'}>
                   <FilledPersonIcon className="w-[23px] h-[23px]" />
                 </span>
-                <span className="text-[11px] font-medium leading-none mt-0.5">
+                <span className="text-[10px] font-medium leading-none mt-0.5">
                   Contacts
                 </span>
               </RippleButton>
@@ -550,7 +582,7 @@ export default function App() {
           aria-modal="true"
           aria-label="Settings and USSD Studio"
         >
-          <div className="h-[56px] px-4 flex items-center justify-between border-b border-white/[0.08] shrink-0">
+          <div className="min-h-[56px] pt-[max(env(safe-area-inset-top),0.5rem)] pb-2 px-4 flex items-center justify-between border-b border-white/[0.08] shrink-0">
             <h2 className="text-base font-semibold text-white">
               Settings & USSD Studio
             </h2>
@@ -577,6 +609,7 @@ export default function App() {
           ussdMenus={state.ussdMenus}
           onApplyAction={handleApplyUssdAction}
           onCreateMenuForCode={openMenuCreatorForCode}
+          onScheduleSms={handleScheduleSms}
           onClose={() => {
             setSession(null);
             setDialInput('');

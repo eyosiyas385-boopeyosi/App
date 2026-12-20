@@ -15,6 +15,7 @@ interface UssdSimulatorModalProps {
     textInput?: string
   ) => { ok: boolean; error?: string; amount?: number };
   onCreateMenuForCode: (code: string) => void;
+  onScheduleSms: (sender: string, body: string, delayMs: number) => void;
   onClose: () => void;
 }
 
@@ -61,6 +62,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   ussdMenus,
   onApplyAction,
   onCreateMenuForCode,
+  onScheduleSms,
   onClose,
 }) => {
   const [phase, setPhase] = useState<'loading' | 'active' | 'unknown'>('loading');
@@ -77,10 +79,9 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     remark: 'Transfer',
     refCode: 'FT26SIM8421Q',
   });
-  const [smsToast, setSmsToast] = useState<{ title: string; body: string } | null>(null);
+  const [kbInset, setKbInset] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingTimerRef = useRef<number | null>(null);
-  const smsTimerRef = useRef<number | null>(null);
 
   const activeSim = simProfiles[simSlot];
   const otherSim = simProfiles[simSlot === 1 ? 2 : 1];
@@ -89,7 +90,23 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   useEffect(() => {
     return () => {
       if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current);
-      if (smsTimerRef.current) window.clearTimeout(smsTimerRef.current);
+    };
+  }, []);
+
+  // Track Android soft keyboard height (Samsung Keyboard, Gboard, SwiftKey, etc.)
+  useEffect(() => {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    const update = () => {
+      const hiddenBottom = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      setKbInset(hiddenBottom > 60 ? hiddenBottom : 0);
+    };
+    update();
+    vv.addEventListener('resize', update);
+    vv.addEventListener('scroll', update);
+    return () => {
+      vv.removeEventListener('resize', update);
+      vv.removeEventListener('scroll', update);
     };
   }, []);
 
@@ -101,7 +118,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         m.code.trim() === normalized &&
         (m.simScope === 'both' || m.simScope === simSlot)
     );
-    const delayMs = normalized === '*889#' ? 1800 : 1100;
+    const delayMs = normalized === '*889#' ? 2600 : 1900;
 
     pendingTimerRef.current = window.setTimeout(() => {
       if (matched) {
@@ -165,14 +182,13 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     }, delayMs);
   };
 
+  /** Schedule exact Android heads-up CBE SMS banner (3.5s after transfer dialog appears, matching video 00:48 -> 00:52) */
   const scheduleFakeSms = (totalStr: string, recipName: string) => {
-    if (smsTimerRef.current) window.clearTimeout(smsTimerRef.current);
-    smsTimerRef.current = window.setTimeout(() => {
-      setSmsToast({
-        title: 'CBE · now',
-        body: `Dear Yared Alemu Tadesse You have transferred ETB ${totalStr} to ${recipName} (offline simulation).`,
-      });
-    }, 1200);
+    onScheduleSms(
+      'CBE',
+      `Dear Yared Alemu Tadesse You have transferred ETB ${totalStr} to ${recipName} (offline simulation).`,
+      3500
+    );
   };
 
   const handleSelectOption = (key: string) => {
@@ -207,7 +223,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       }));
     }
 
-    const delay = menu.code === '*889#' ? 820 : 650;
+    const delay = menu.code === '*889#' ? 1450 : 1200;
     transitionWithDelay(delay, () => {
       if (opt.nextNodeId && menu.nodes[opt.nextNodeId]) {
         setStack((prev) => [
@@ -256,7 +272,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         }
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(1000, () => {
+        transitionWithDelay(1700, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: '****' },
@@ -280,7 +296,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(950, () => {
+        transitionWithDelay(1650, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value },
@@ -309,7 +325,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(820, () => {
+        transitionWithDelay(1400, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value, lastAmount: parsed },
@@ -322,7 +338,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         setSessionVars((prev) => ({ ...prev, remark: value }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(820, () => {
+        transitionWithDelay(1400, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value },
@@ -350,7 +366,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         setSessionVars((prev) => ({ ...prev, refCode: newRef }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(1150, () => {
+        transitionWithDelay(2100, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value, lastAmount: res.amount },
@@ -371,7 +387,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         amount = res.amount;
       }
       setReply('');
-      const delay = menu.code === '*889#' ? 850 : 650;
+      const delay = menu.code === '*889#' ? 1400 : 1200;
       transitionWithDelay(delay, () => {
         if (currentNode.nextNodeId && menu.nodes[currentNode.nextNodeId]) {
           setStack((prev) => [
@@ -383,18 +399,19 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     }
   };
 
-  // Loading state: exact bottom-anchored card with two rotating white dots
+  // Loading state: exact bottom-anchored card with two rotating white dots, clears 3-button nav bar & gesture pill
   if (phase === 'loading') {
     return (
       <div
-        className="fixed inset-0 z-50 bg-black/75 flex items-end justify-center px-3 pb-7"
+        className="fixed inset-0 z-50 bg-black/75 flex items-end justify-center px-3.5 pb-[max(env(safe-area-inset-bottom),1.75rem)]"
+        style={kbInset > 0 ? { paddingBottom: kbInset + 16 } : undefined}
         role="dialog"
         aria-modal="true"
         aria-label="USSD code running"
       >
         <div className="w-full max-w-[356px] rounded-[26px] bg-[#1f1f22] px-6 py-7 flex items-center gap-6 animate-ussd-enter">
           <TwoDotLoader />
-          <span className="text-[18px] font-normal text-[#f2f2f7] tracking-[-0.01em]">
+          <span className="text-[16px] font-normal text-[#f2f2f7] tracking-[-0.01em]">
             USSD code running...
           </span>
         </div>
@@ -410,45 +427,26 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       : '';
 
   // Active / Result Dialog: exact plain-line dark card with blue underline & Cancel | Send
+  // Adjusts bottom padding on soft-keyboard open so the card stays clearly visible below the top SMS notification banner
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center px-4"
+      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center px-3.5 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+      style={kbInset > 0 ? { paddingBottom: kbInset + 12, paddingTop: 'max(env(safe-area-inset-top), 6.5rem)' } : undefined}
       role="dialog"
       aria-modal="true"
       aria-label="USSD response dialog"
     >
-      {/* Simulated offline CBE SMS notification banner (drops in after transfer completion) */}
-      {smsToast && (
-        <button
-          type="button"
-          onClick={() => setSmsToast(null)}
-          className="fixed top-4 inset-x-4 max-w-[360px] mx-auto z-[60] rounded-[22px] bg-[#242428]/95 backdrop-blur-md border border-white/10 px-4 py-3 text-left shadow-2xl flex items-start gap-3 animate-ussd-enter cursor-pointer"
-        >
-          <div className="w-9 h-9 rounded-full bg-[#8e5ea2] text-white text-sm font-semibold flex items-center justify-center shrink-0">
-            C
-          </div>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-semibold text-white leading-tight">
-              {smsToast.title}
-            </p>
-            <p className="text-[12.5px] text-zinc-300 leading-snug mt-0.5 line-clamp-2">
-              {smsToast.body}
-            </p>
-          </div>
-        </button>
-      )}
-
       <form
         onSubmit={handleSubmit}
         className="w-full max-w-[356px] rounded-[26px] bg-[#1f1f22] overflow-hidden animate-ussd-enter shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]"
       >
         <div
           key={`${currentFrame?.nodeId ?? 'unknown'}-${currentFrame?.lastInput ?? ''}`}
-          className="px-5 pt-6 pb-3 max-h-[60vh] overflow-y-auto dialer-scroll animate-ussd-page"
+          className="px-5 pt-6 pb-3 max-h-[58dvh] overflow-y-auto dialer-scroll animate-ussd-page"
         >
           {/* Optional prompt text */}
           {messageText && (
-            <p className="text-[17px] leading-[1.45] text-[#f2f2f7] whitespace-pre-line font-normal mb-1">
+            <p className="text-[15px] leading-[1.45] text-[#f2f2f7] whitespace-pre-line font-normal mb-1">
               {messageText}
             </p>
           )}
@@ -465,7 +463,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                     type="button"
                     rippleColor="rgba(77, 163, 255, 0.16)"
                     onClick={() => handleSelectOption(opt.key)}
-                    className="w-full text-left text-[17.5px] leading-[1.42] text-[#f2f2f7] hover:bg-white/[0.06] rounded px-1.5 -mx-1.5 transition-colors cursor-pointer font-normal"
+                    className="w-full text-left text-[15.5px] leading-[1.44] text-[#f2f2f7] hover:bg-white/[0.06] rounded px-1.5 -mx-1.5 transition-colors cursor-pointer font-normal"
                   >
                     {opt.key}:{renderText(opt.label)}
                   </RippleButton>
@@ -490,7 +488,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                     : ''
                 }
                 aria-label="USSD reply"
-                className="w-full bg-transparent border-b-2 border-[#4da3ff] py-1 text-[17px] text-white caret-[#4da3ff] placeholder:text-zinc-500 focus:outline-none"
+                className="w-full bg-transparent border-b-2 border-[#4da3ff] py-1 text-[15px] text-white caret-[#4da3ff] placeholder:text-zinc-500 focus:outline-none"
               />
             </div>
           )}
@@ -509,7 +507,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
               type="button"
               rippleColor="rgba(77, 163, 255, 0.2)"
               onClick={onClose}
-              className="h-11 text-[16.5px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </RippleButton>
@@ -517,7 +515,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
             <RippleButton
               type="submit"
               rippleColor="rgba(77, 163, 255, 0.2)"
-              className="h-11 text-[16.5px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               Send
             </RippleButton>
@@ -528,7 +526,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
               type="button"
               rippleColor="rgba(77, 163, 255, 0.2)"
               onClick={onClose}
-              className="h-11 text-[16.5px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               OK
             </RippleButton>
@@ -540,7 +538,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                 onClose();
                 onCreateMenuForCode(code.trim());
               }}
-              className="h-11 text-[16px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-11 text-[14.5px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               Create Menu
             </RippleButton>
@@ -551,7 +549,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
               type="button"
               rippleColor="rgba(77, 163, 255, 0.2)"
               onClick={onClose}
-              className="w-full h-11 text-[16.5px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="w-full h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               OK
             </RippleButton>

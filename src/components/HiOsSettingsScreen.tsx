@@ -59,9 +59,9 @@ const NavRow: React.FC<{
     className="w-full px-5 py-4 flex items-center justify-between gap-3 text-left hover:bg-white/[0.04] transition-colors cursor-pointer"
   >
     <div className="min-w-0">
-      <p className="text-[16.5px] font-normal text-white leading-snug">{title}</p>
+      <p className="text-[15px] font-normal text-white leading-snug">{title}</p>
       {subtitle && (
-        <p className="text-[12.5px] text-[#8e8e93] mt-0.5 leading-snug">{subtitle}</p>
+        <p className="text-[11.5px] text-[#8e8e93] mt-0.5 leading-snug">{subtitle}</p>
       )}
     </div>
     <ChevronRight className="w-5 h-5 text-[#7c7c82] shrink-0" />
@@ -76,12 +76,12 @@ const ToggleRow: React.FC<{
 }> = ({ title, subtitle, checked, onChange }) => (
   <div
     onClick={() => onChange(!checked)}
-    className="w-full px-5 py-4 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors cursor-pointer"
+    className="w-full px-5 py-3.5 flex items-center justify-between gap-4 hover:bg-white/[0.03] transition-colors cursor-pointer"
   >
     <div className="min-w-0 flex-1">
-      <p className="text-[16.5px] font-normal text-white leading-snug">{title}</p>
+      <p className="text-[15px] font-normal text-white leading-snug">{title}</p>
       {subtitle && (
-        <p className="text-[12.5px] text-[#8e8e93] mt-1 leading-[1.35]">{subtitle}</p>
+        <p className="text-[11.5px] text-[#8e8e93] mt-1 leading-[1.35]">{subtitle}</p>
       )}
     </div>
     <div onClick={(e) => e.stopPropagation()}>
@@ -148,8 +148,8 @@ export const HiOsSettingsScreen: React.FC<HiOsSettingsScreenProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-black text-white overflow-hidden animate-screen-enter">
-      {/* Top Bar matching TECNO HiOS Settings with status-bar clearance */}
-      <header className="pb-2 px-3 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-3 flex items-center gap-2 shrink-0 bg-black">
+      {/* Top Bar with adaptive status-bar / punch-hole clearance for all Android phones */}
+      <header className="pb-2 px-3 pt-[max(env(safe-area-inset-top),1.25rem)] lg:pt-3 flex items-center gap-2 shrink-0 bg-black">
         <RippleButton
           type="button"
           onClick={() => (page === 'root' ? onBack() : setPage('root'))}
@@ -158,12 +158,12 @@ export const HiOsSettingsScreen: React.FC<HiOsSettingsScreenProps> = ({
         >
           <ArrowLeft className="w-[22px] h-[22px] stroke-[2]" />
         </RippleButton>
-        <h1 className="text-[20px] font-medium tracking-[-0.01em] text-white truncate">
+        <h1 className="text-[18px] font-medium tracking-[-0.01em] text-white truncate">
           {titleByPage[page]}
         </h1>
       </header>
 
-      <div key={page} className="flex-1 min-h-0 overflow-y-auto dialer-scroll px-4 pb-8 pt-2 space-y-4 animate-ussd-page">
+      <div key={page} className="flex-1 min-h-0 overflow-y-auto dialer-scroll px-4 pb-[max(env(safe-area-inset-bottom),2rem)] pt-2 space-y-4 animate-ussd-page">
         {page === 'root' && (
           <>
             {/* Manual Receiver Name Setter for *889# transfers */}
@@ -172,10 +172,10 @@ export const HiOsSettingsScreen: React.FC<HiOsSettingsScreenProps> = ({
               className="rounded-[20px] bg-[#18181b] px-5 py-4 space-y-2.5"
             >
               <div>
-                <p className="text-[16px] font-normal text-white leading-snug">
+                <p className="text-[14.5px] font-normal text-white leading-snug">
                   *889# Receiver Name
                 </p>
-                <p className="text-[12.5px] text-[#8e8e93] mt-0.5 leading-[1.35]">
+                <p className="text-[11.5px] text-[#8e8e93] mt-0.5 leading-[1.35]">
                   Used as the recipient name inside *889# transfers (keeps sender name separate).
                 </p>
               </div>
@@ -189,11 +189,11 @@ export const HiOsSettingsScreen: React.FC<HiOsSettingsScreenProps> = ({
                   }}
                   placeholder="Enter receiver full name"
                   aria-label="Receiver name for *889#"
-                  className="flex-1 min-w-0 h-10 bg-black/50 border border-white/10 rounded-xl px-3 text-[14px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#2b7fff]"
+                  className="flex-1 min-w-0 h-9 bg-black/50 border border-white/10 rounded-xl px-3 text-[13px] text-white placeholder:text-zinc-500 focus:outline-none focus:border-[#2b7fff]"
                 />
                 <button
                   type="submit"
-                  className={`h-10 px-4 rounded-xl text-[13.5px] font-medium text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
+                  className={`h-9 px-3.5 rounded-xl text-[12.5px] font-medium text-white inline-flex items-center gap-1.5 shrink-0 cursor-pointer transition-colors ${
                     receiverSaved
                       ? 'bg-[#20d15d]'
                       : 'bg-[#2b7fff] hover:bg-[#4da3ff]'

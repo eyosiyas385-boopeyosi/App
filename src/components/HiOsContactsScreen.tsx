@@ -66,10 +66,10 @@ export const HiOsContactsScreen: React.FC<HiOsContactsScreenProps> = ({
             {initials || '#'}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="text-[16px] text-white font-medium truncate">
+            <p className="text-[14.5px] text-white font-medium truncate">
               {contact.name}
             </p>
-            <p className="text-[13px] text-[#8e8e93] truncate tabular-nums">
+            <p className="text-[12px] text-[#8e8e93] truncate tabular-nums">
               {contact.phone}
               {contact.note ? ` · ${contact.note}` : ''}
             </p>
@@ -94,11 +94,11 @@ export const HiOsContactsScreen: React.FC<HiOsContactsScreenProps> = ({
 
   return (
     <div className="flex flex-col h-full bg-black text-white relative overflow-hidden">
-      {/* Top Action Bar with proper status-bar clearance matching real TECNO HiOS */}
-      <div className="px-5 pb-1 pt-[max(env(safe-area-inset-top),2.5rem)] lg:pt-4 flex items-center justify-between gap-2 shrink-0 min-h-[52px] z-20 bg-black">
+      {/* Top Action Bar with adaptive status-bar / punch-hole clearance for all Android phones */}
+      <div className="px-5 pb-1 pt-[max(env(safe-area-inset-top),1.25rem)] lg:pt-4 flex items-center justify-between gap-2 shrink-0 min-h-[50px] z-20 bg-black">
         {!searchOpen && (
           <h1
-            className="text-[21px] font-medium tracking-[-0.015em] text-white whitespace-nowrap will-change-transform"
+            className="text-[19px] font-medium tracking-[-0.015em] text-white whitespace-nowrap will-change-transform"
             style={{
               opacity: collapseProgress,
               transform: `translateY(${(1 - collapseProgress) * 10}px)`,
@@ -170,10 +170,10 @@ export const HiOsContactsScreen: React.FC<HiOsContactsScreenProps> = ({
             transformOrigin: 'left center',
           }}
         >
-          <p className="text-[31px] font-medium tracking-[-0.02em] leading-none text-white">
+          <p className="text-[28px] font-medium tracking-[-0.02em] leading-none text-white">
             Contacts
           </p>
-          <span className="text-xs text-[#8e8e93] tabular-nums">
+          <span className="text-[11px] text-[#8e8e93] tabular-nums">
             {contacts.length} saved
           </span>
         </div>
