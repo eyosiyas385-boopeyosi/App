@@ -2,6 +2,7 @@ import { DEFAULT_APP_STATE, DEFAULT_BANK_PROFILE, isUssdCode } from '../data/def
 import { AppState, RecentRecord } from '../types/dialer';
 
 const STORAGE_KEY = 'tecno_offline_dialer_state_v5';
+const BALANCE_MIGRATION_KEY = 'tecno_offline_dialer_bal_20m_v1';
 
 function isValidCallEntry(item: Partial<RecentRecord>): boolean {
   if (!item.target) return false;
@@ -43,12 +44,18 @@ export function loadAppState(): AppState {
     if (!raw) return DEFAULT_APP_STATE;
     const parsed = JSON.parse(raw) as Partial<AppState>;
     const rawRecents = Array.isArray(parsed.recents) ? parsed.recents : DEFAULT_APP_STATE.recents;
+    const needsBalanceUpgrade = !window.localStorage.getItem(BALANCE_MIGRATION_KEY);
+    const mergedBank = {
+      ...DEFAULT_BANK_PROFILE,
+      ...(parsed.bankProfile ?? {}),
+    };
+    if (needsBalanceUpgrade) {
+      mergedBank.balance = 20000000;
+      window.localStorage.setItem(BALANCE_MIGRATION_KEY, '1');
+    }
     return {
       simProfiles: parsed.simProfiles ?? DEFAULT_APP_STATE.simProfiles,
-      bankProfile: {
-        ...DEFAULT_BANK_PROFILE,
-        ...(parsed.bankProfile ?? {}),
-      },
+      bankProfile: mergedBank,
       ussdMenus: Array.isArray(parsed.ussdMenus) ? parsed.ussdMenus : DEFAULT_APP_STATE.ussdMenus,
       recents: rawRecents.filter(isValidCallEntry).map(normalizeRecent),
       contacts: Array.isArray(parsed.contacts) ? parsed.contacts : DEFAULT_APP_STATE.contacts,

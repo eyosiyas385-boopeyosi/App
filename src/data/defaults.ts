@@ -33,7 +33,7 @@ export const DEFAULT_BANK_PROFILE: BankProfile = {
   bankName: 'Commercial Bank of Ethiopia',
   accountNumber: '1000482910421',
   savingsAccount: '1000837261905',
-  balance: 12450.75,
+  balance: 20000000,
   savingsBalance: 28900.0,
   currency: 'ETB',
   receiverName: 'Abebe Kebede Tola',
