@@ -403,15 +403,15 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   if (phase === 'loading') {
     return (
       <div
-        className="fixed inset-0 z-50 bg-black/75 flex items-end justify-center px-3.5 pb-[max(env(safe-area-inset-bottom),1.75rem)]"
+        className="fixed inset-0 z-50 bg-black/55 flex items-end justify-center px-3.5 pb-[max(env(safe-area-inset-bottom),1.75rem)]"
         style={kbInset > 0 ? { paddingBottom: kbInset + 16 } : undefined}
         role="dialog"
         aria-modal="true"
         aria-label="USSD code running"
       >
-        <div className="w-full max-w-[356px] rounded-[26px] bg-[#1f1f22] px-6 py-7 flex items-center gap-6 animate-ussd-enter">
+        <div className="w-full max-w-[368px] rounded-[28px] bg-[#1c1c1e] px-6 py-7 flex items-center gap-6 animate-ussd-enter">
           <TwoDotLoader />
-          <span className="text-[16px] font-normal text-[#f2f2f7] tracking-[-0.01em]">
+          <span className="text-[16.5px] font-normal text-[#d8d8de] tracking-[-0.01em]">
             USSD code running...
           </span>
         </div>
@@ -426,27 +426,33 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       ? renderText(currentFrame?.overrideMessage ?? currentNode.message).trim()
       : '';
 
-  // Active / Result Dialog: exact plain-line dark card with blue underline & Cancel | Send
-  // Adjusts bottom padding on soft-keyboard open so the card stays clearly visible below the top SMS notification banner
+  // Active / Result Dialog: exact wide matte dark card matching screenshot proportions, soft gray text, wide blue underline & Cancel | Send
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/75 flex items-center justify-center px-3.5 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
-      style={kbInset > 0 ? { paddingBottom: kbInset + 12, paddingTop: 'max(env(safe-area-inset-top), 6.5rem)' } : undefined}
+      className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center px-3.5 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+      style={
+        kbInset > 0
+          ? {
+              paddingBottom: kbInset + 12,
+              paddingTop: 'max(env(safe-area-inset-top), 9.25rem)',
+            }
+          : undefined
+      }
       role="dialog"
       aria-modal="true"
       aria-label="USSD response dialog"
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[356px] rounded-[26px] bg-[#1f1f22] overflow-hidden animate-ussd-enter shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)]"
+        className="w-full max-w-[368px] rounded-[28px] bg-[#1c1c1e] overflow-hidden animate-ussd-enter shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
       >
         <div
           key={`${currentFrame?.nodeId ?? 'unknown'}-${currentFrame?.lastInput ?? ''}`}
-          className="px-5 pt-6 pb-3 max-h-[58dvh] overflow-y-auto dialer-scroll animate-ussd-page"
+          className="px-[22px] pt-[24px] pb-[14px] max-h-[58dvh] overflow-y-auto dialer-scroll animate-ussd-page"
         >
           {/* Optional prompt text */}
           {messageText && (
-            <p className="text-[15px] leading-[1.45] text-[#f2f2f7] whitespace-pre-line font-normal mb-1">
+            <p className="text-[16.5px] leading-[1.32] text-[#b9b9c0] whitespace-pre-line font-normal">
               {messageText}
             </p>
           )}
@@ -461,9 +467,9 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                   <RippleButton
                     key={opt.key}
                     type="button"
-                    rippleColor="rgba(77, 163, 255, 0.16)"
+                    rippleColor="rgba(74, 158, 255, 0.16)"
                     onClick={() => handleSelectOption(opt.key)}
-                    className="w-full text-left text-[15.5px] leading-[1.44] text-[#f2f2f7] hover:bg-white/[0.06] rounded px-1.5 -mx-1.5 transition-colors cursor-pointer font-normal"
+                    className="w-full text-left text-[16.5px] leading-[1.32] text-[#b9b9c0] hover:bg-white/[0.05] rounded px-1.5 -mx-1.5 py-0 transition-colors cursor-pointer font-normal"
                   >
                     {opt.key}:{renderText(opt.label)}
                   </RippleButton>
@@ -471,9 +477,9 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
               </div>
             )}
 
-          {/* Blue-underlined Android reply input */}
+          {/* Wide thin blue-underlined Android reply input matching tight video spacing */}
           {hasInteractiveInput && (
-            <div className="mt-4">
+            <div className="mt-1.5 -mx-[5px]">
               <input
                 ref={inputRef}
                 type="text"
@@ -488,68 +494,68 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                     : ''
                 }
                 aria-label="USSD reply"
-                className="w-full bg-transparent border-b-2 border-[#4da3ff] py-1 text-[15px] text-white caret-[#4da3ff] placeholder:text-zinc-500 focus:outline-none"
+                className="w-full bg-transparent border-b-[1.5px] border-[#3d8ef7] px-[5px] pt-0.5 pb-1 text-[16.5px] leading-[1.2] text-[#e8e8ed] caret-[#3d8ef7] placeholder:text-zinc-500 focus:outline-none"
               />
             </div>
           )}
 
           {errorMsg && (
-            <p className="mt-2 text-xs text-[#f05252]" role="alert">
+            <p className="mt-2.5 text-[12.5px] text-[#f05252]" role="alert">
               {errorMsg}
             </p>
           )}
         </div>
 
-        {/* Equal-width centered blue Cancel | Send footer */}
+        {/* Equal-width centered blue Cancel | Send footer matching screenshot */}
         {hasInteractiveInput ? (
-          <div className="px-2 pb-3 pt-2 grid grid-cols-[1fr_1px_1fr] items-center">
+          <div className="px-2 pb-[16px] pt-[10px] grid grid-cols-[1fr_1px_1fr] items-center">
             <RippleButton
               type="button"
-              rippleColor="rgba(77, 163, 255, 0.2)"
+              rippleColor="rgba(74, 158, 255, 0.2)"
               onClick={onClose}
-              className="h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               Cancel
             </RippleButton>
-            <div className="h-5 bg-white/15" aria-hidden="true" />
+            <div className="h-[18px] bg-white/[0.16]" aria-hidden="true" />
             <RippleButton
               type="submit"
-              rippleColor="rgba(77, 163, 255, 0.2)"
-              className="h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              rippleColor="rgba(74, 158, 255, 0.2)"
+              className="h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               Send
             </RippleButton>
           </div>
         ) : phase === 'unknown' ? (
-          <div className="px-2 pb-3 pt-2 grid grid-cols-[1fr_1px_1fr] items-center">
+          <div className="px-2 pb-[16px] pt-[10px] grid grid-cols-[1fr_1px_1fr] items-center">
             <RippleButton
               type="button"
-              rippleColor="rgba(77, 163, 255, 0.2)"
+              rippleColor="rgba(74, 158, 255, 0.2)"
               onClick={onClose}
-              className="h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               OK
             </RippleButton>
-            <div className="h-5 bg-white/15" aria-hidden="true" />
+            <div className="h-[18px] bg-white/[0.16]" aria-hidden="true" />
             <RippleButton
               type="button"
-              rippleColor="rgba(77, 163, 255, 0.2)"
+              rippleColor="rgba(74, 158, 255, 0.2)"
               onClick={() => {
                 onClose();
                 onCreateMenuForCode(code.trim());
               }}
-              className="h-11 text-[14.5px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-[46px] text-[16px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               Create Menu
             </RippleButton>
           </div>
         ) : (
-          <div className="px-4 pb-3 pt-2 flex justify-center">
+          <div className="px-4 pb-[16px] pt-[10px] flex justify-center">
             <RippleButton
               type="button"
-              rippleColor="rgba(77, 163, 255, 0.2)"
+              rippleColor="rgba(74, 158, 255, 0.2)"
               onClick={onClose}
-              className="w-full h-11 text-[15px] font-medium text-[#4da3ff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="w-full h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
             >
               OK
             </RippleButton>

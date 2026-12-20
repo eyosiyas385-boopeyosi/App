@@ -149,7 +149,7 @@ export const DEFAULT_USSD_MENUS: UssdMenu[] = [
       'cbe-transfer-done': {
         id: 'cbe-transfer-done',
         message:
-          'Completed ETB{{total}} Transfer From Yared Alemu Tadesse to {{recipientName}}-{{recipientLast4}}. To {{remark}} on {{ddmmyyyy}} {{refCode}} Service Charge',
+          'Completed ETB{{total}} transfer From Yared Alemu Tadesse to {{recipientName}}-{{recipientLast4}}. To {{remark}} on {{ddmmyyyy}} {{refCode}} Service Charge',
         inputMode: 'menu',
         options: [
           { key: '#', label: 'Next', nextNodeId: 'cbe-transfer-charge' },
