@@ -325,7 +325,7 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
       )}
 
       {/* Upper Spacer + "+ Add to Contacts" + Huge Number Display with Samsung Green Caret */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-end px-5 pb-[clamp(0.75rem,2.2svh,1.75rem)]">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-end px-5 pb-[clamp(0.75rem,2.2vh,1.75rem)]">
         {hasInput && (
           <button
             type="button"
@@ -351,7 +351,7 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
       </div>
 
       {/* Samsung One UI 3x4 Borderless Keypad */}
-      <div className="px-4 min-[380px]:px-6 pb-[clamp(0.5rem,1.4svh,1.1rem)] shrink-0">
+      <div className="px-4 min-[380px]:px-6 pb-[clamp(0.5rem,1.4vh,1.1rem)] shrink-0">
         <div className="grid grid-cols-3 gap-x-2">
           {KEYPAD_KEYS.map((key) => {
             const isZero = key.digit === '0';
@@ -377,7 +377,7 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
                     : undefined
                 }
                 onContextMenu={(e) => e.preventDefault()}
-                className="h-[clamp(56px,8.5svh,72px)] rounded-full flex flex-col items-center justify-center active:bg-white/[0.12] transition-colors cursor-pointer"
+                className="h-[clamp(56px,8.4vh,72px)] rounded-full flex flex-col items-center justify-center active:bg-white/[0.12] transition-colors cursor-pointer"
                 aria-label={isZero ? '0, hold for plus' : key.digit}
               >
                 <span
@@ -408,7 +408,7 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
         </div>
 
         {/* Bottom Call Row matching video 00:06-00:07 */}
-        <div className="mt-[clamp(0.85rem,2.2svh,1.5rem)] pb-[clamp(0.35rem,1.2svh,0.85rem)] grid grid-cols-[1fr_auto_1fr] items-center">
+        <div className="mt-[clamp(0.85rem,2.2vh,1.5rem)] pb-[clamp(0.35rem,1.2vh,0.85rem)] grid grid-cols-[1fr_auto_1fr] items-center">
           {/* Left Video Call icon (appears when typing, just like Samsung One UI video 00:19) */}
           <div className="flex justify-center">
             {hasInput && (

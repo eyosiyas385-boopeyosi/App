@@ -72,8 +72,19 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     refCode: 'FT26SIM8421Q',
   });
   const [kbInset, setKbInset] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : false
+  );
   const inputRef = useRef<HTMLInputElement>(null);
   const pendingTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 1024px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener?.('change', sync);
+    return () => mq.removeEventListener?.('change', sync);
+  }, []);
 
   const activeSim = simProfiles[simSlot];
   const otherSim = simProfiles[simSlot === 1 ? 2 : 1];
@@ -468,46 +479,60 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       ? renderText(currentFrame?.overrideMessage ?? currentNode.message).trim()
       : '';
 
-  // Active / Gap / Result Dialog: keep the input mounted & focused during 'gap' so the Android keyboard stays open,
-  // and reserve keyboard clearance on mobile even when Android WebView does not report IME height.
-  const useMeasuredKb = kbInset > 0;
-  const reserveFallbackKb = hasInteractiveInput && !useMeasuredKb;
-  const dialogMaxHeight = hasInteractiveInput
-    ? smsVisible
-      ? 'max-h-[calc(46svh-7.5rem)] lg:max-h-[58vh]'
-      : 'max-h-[calc(47svh-1.25rem)] lg:max-h-[58vh]'
-    : 'max-h-[62svh]';
+  // Active / Gap / Result Dialog: keep the input mounted & focused during 'gap' so the Android keyboard stays open.
+  // Use top/bottom on the fixed overlay (bottom % is height-relative, unlike padding-bottom %) so older Samsung WebViews
+  // always keep the white dialog cleanly above the keyboard on every screen aspect ratio.
+  const useMeasuredKb = !isDesktop && kbInset > 0;
+  const reserveFallbackKb = !isDesktop && hasInteractiveInput && kbInset === 0;
+
+  const dialogSlotStyle: React.CSSProperties = isDesktop
+    ? {
+        top: smsVisible ? '9rem' : '1rem',
+        bottom: '1rem',
+        alignItems: 'center',
+      }
+    : {
+        top: smsVisible ? '8rem' : '0.75rem',
+        bottom: useMeasuredKb
+          ? `${kbInset + 12}px`
+          : reserveFallbackKb
+          ? '45.5%'
+          : '1rem',
+        alignItems: hasInteractiveInput ? 'flex-end' : 'center',
+      };
+
+  const bodyStyle: React.CSSProperties = isDesktop
+    ? { maxHeight: '58vh' }
+    : {
+        maxHeight: hasInteractiveInput
+          ? smsVisible
+            ? '33vh'
+            : '43vh'
+          : '62vh',
+      };
 
   return (
     <div
-      className={`fixed inset-0 z-50 flex justify-center px-4 ${
-        hasInteractiveInput ? 'items-end lg:items-center' : 'items-center'
-      } ${
-        smsVisible
-          ? 'pt-[max(env(safe-area-inset-top),8rem)] lg:pt-4'
-          : 'pt-[max(env(safe-area-inset-top),0.75rem)] lg:pt-4'
-      } ${
-        reserveFallbackKb
-          ? 'pb-[46svh] lg:pb-4'
-          : !useMeasuredKb
-          ? 'pb-[max(env(safe-area-inset-bottom),1rem)] lg:pb-4'
-          : ''
-      } ${isGap ? 'bg-transparent' : 'bg-black/45'}`}
-      style={useMeasuredKb ? { paddingBottom: kbInset + 14 } : undefined}
+      className={`fixed inset-0 z-50 ${isGap ? 'bg-transparent' : 'bg-black/45'}`}
       role="dialog"
       aria-modal="true"
       aria-label="USSD response dialog"
     >
-      <form
-        onSubmit={handleSubmit}
-        className={`w-full max-w-[356px] rounded-[24px] bg-[#f9f9fb] text-[#222225] overflow-hidden shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)] ${
-          isGap ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-ussd-enter'
-        }`}
+      <div
+        className="fixed inset-x-0 flex justify-center px-3"
+        style={dialogSlotStyle}
       >
-        <div
-          key={`${currentFrame?.nodeId ?? 'unknown'}-${currentFrame?.lastInput ?? ''}`}
-          className={`px-5 pt-4 pb-1.5 overflow-y-auto dialer-scroll ${dialogMaxHeight}`}
+        <form
+          onSubmit={handleSubmit}
+          className={`w-full max-w-[364px] rounded-[26px] bg-[#f9f9fb] text-[#222225] overflow-hidden shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)] ${
+            isGap ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-ussd-enter'
+          }`}
         >
+          <div
+            key={`${currentFrame?.nodeId ?? 'unknown'}-${currentFrame?.lastInput ?? ''}`}
+            className="px-5 pt-4 pb-1.5 overflow-y-auto dialer-scroll"
+            style={bodyStyle}
+          >
           {/* Prompt text */}
           {messageText && (
             <p className="text-[14px] leading-[1.3] text-[#222225] whitespace-pre-line font-normal">
@@ -619,7 +644,8 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
             </RippleButton>
           </div>
         )}
-      </form>
+        </form>
+      </div>
     </div>
   );
 };
