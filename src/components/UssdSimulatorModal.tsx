@@ -16,6 +16,7 @@ interface UssdSimulatorModalProps {
   ) => { ok: boolean; error?: string; amount?: number };
   onCreateMenuForCode: (code: string) => void;
   onScheduleSms: (sender: string, body: string, delayMs: number) => void;
+  smsVisible?: boolean;
   onClose: () => void;
 }
 
@@ -52,6 +53,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   onApplyAction,
   onCreateMenuForCode,
   onScheduleSms,
+  smsVisible = false,
   onClose,
 }) => {
   const [phase, setPhase] = useState<'loading' | 'gap' | 'active' | 'unknown'>('loading');
@@ -82,20 +84,45 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     };
   }, []);
 
-  // Track Android soft keyboard height (Samsung Keyboard, Gboard, SwiftKey, etc.)
+  // Track Android soft keyboard height from native IME insets (APK) and visualViewport (browser/PWA)
   useEffect(() => {
-    const vv = window.visualViewport;
-    if (!vv) return;
-    const update = () => {
-      const hiddenBottom = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
-      setKbInset(hiddenBottom > 60 ? hiddenBottom : 0);
+    let nativeIme = 0;
+    let viewportIme = 0;
+    const sync = () => {
+      const next = Math.max(nativeIme, viewportIme);
+      setKbInset(next > 60 ? next : 0);
     };
-    update();
-    vv.addEventListener('resize', update);
-    vv.addEventListener('scroll', update);
+
+    const readCssVar = () => {
+      const raw = getComputedStyle(document.documentElement)
+        .getPropertyValue('--ime-inset')
+        .trim();
+      const parsed = Number.parseFloat(raw);
+      return Number.isFinite(parsed) ? parsed : 0;
+    };
+    nativeIme = readCssVar();
+
+    const onAndroidIme = (e: Event) => {
+      const detail = (e as CustomEvent<number>).detail;
+      nativeIme = Number.isFinite(detail) ? detail : readCssVar();
+      sync();
+    };
+
+    const vv = window.visualViewport;
+    const onViewportChange = () => {
+      if (!vv) return;
+      viewportIme = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      sync();
+    };
+
+    sync();
+    window.addEventListener('android-ime-inset', onAndroidIme);
+    vv?.addEventListener('resize', onViewportChange);
+    vv?.addEventListener('scroll', onViewportChange);
     return () => {
-      vv.removeEventListener('resize', update);
-      vv.removeEventListener('scroll', update);
+      window.removeEventListener('android-ime-inset', onAndroidIme);
+      vv?.removeEventListener('resize', onViewportChange);
+      vv?.removeEventListener('scroll', onViewportChange);
     };
   }, []);
 
@@ -131,17 +158,16 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     menu && currentFrame ? menu.nodes[currentFrame.nodeId] : undefined;
 
   const hasInteractiveInput =
-    phase === 'active' &&
+    (phase === 'active' || phase === 'gap') &&
     currentNode !== undefined &&
     currentNode.inputMode !== 'none' &&
     !currentFrame?.overrideMessage;
 
   useEffect(() => {
-    if (hasInteractiveInput) {
-      const id = window.setTimeout(() => inputRef.current?.focus(), 60);
-      return () => window.clearTimeout(id);
+    if (phase === 'active' && hasInteractiveInput) {
+      inputRef.current?.focus();
     }
-  }, [hasInteractiveInput, currentFrame?.nodeId]);
+  }, [phase, hasInteractiveInput, currentFrame?.nodeId]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -191,7 +217,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   };
 
   const handleSelectOption = (key: string) => {
-    if (!menu || !currentNode || !currentNode.options) return;
+    if (phase !== 'active' || !menu || !currentNode || !currentNode.options) return;
     const opt = currentNode.options.find((o) => o.key === key);
     if (!opt) {
       setErrorMsg(`Invalid choice "${key}".`);
@@ -250,7 +276,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
 
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
-    if (!menu || !currentNode) return;
+    if (phase !== 'active' || !menu || !currentNode) return;
     const value = reply.trim();
     if (!value) {
       setErrorMsg('Enter a value.');
@@ -408,16 +434,6 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     }
   };
 
-  // Between-step blank gap matching Samsung One UI video (00:17, 00:20, 00:22, 00:48, 00:54)
-  if (phase === 'gap') {
-    return (
-      <div
-        className="fixed inset-0 z-50 bg-transparent pointer-events-auto"
-        aria-hidden="true"
-      />
-    );
-  }
-
   // Loading state: exact Samsung One UI WHITE rounded centered card with thin circular spinner (initial dial only)
   if (phase === 'loading') {
     return (
@@ -441,6 +457,8 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     );
   }
 
+  const isGap = phase === 'gap';
+
   const messageText =
     phase === 'unknown'
       ? `Invalid code.\n\nNo offline menu is set for "${code}".`
@@ -448,29 +466,34 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       ? renderText(currentFrame?.overrideMessage ?? currentNode.message).trim()
       : '';
 
-  // Active / Result Dialog: exact Samsung One UI WHITE card with dark text, teal-green underline & slate-blue Cancel | Send footer
+  // Active / Gap / Result Dialog: keep the input mounted & focused during 'gap' so the Android keyboard stays rock-solid open between steps!
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
-      style={
-        kbInset > 0
-          ? {
-              paddingBottom: kbInset + 12,
-              paddingTop: 'max(env(safe-area-inset-top), 9.25rem)',
-            }
-          : undefined
-      }
+      className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${
+        isGap ? 'bg-transparent' : 'bg-black/45'
+      }`}
+      style={{
+        paddingTop: smsVisible
+          ? 'max(env(safe-area-inset-top), 9.25rem)'
+          : 'max(env(safe-area-inset-top), 1rem)',
+        paddingBottom:
+          kbInset > 0
+            ? kbInset + 10
+            : 'max(env(safe-area-inset-bottom), 1rem)',
+      }}
       role="dialog"
       aria-modal="true"
       aria-label="USSD response dialog"
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[356px] rounded-[26px] bg-[#f9f9fb] text-[#222225] overflow-hidden animate-ussd-enter shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]"
+        className={`w-full max-w-[356px] rounded-[26px] bg-[#f9f9fb] text-[#222225] overflow-hidden shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)] ${
+          isGap ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-ussd-enter'
+        }`}
       >
         <div
           key={`${currentFrame?.nodeId ?? 'unknown'}-${currentFrame?.lastInput ?? ''}`}
-          className="px-6 pt-5 pb-2.5 max-h-[58dvh] overflow-y-auto dialer-scroll animate-ussd-page"
+          className="px-6 pt-5 pb-2 max-h-[54svh] overflow-y-auto dialer-scroll"
         >
           {/* Prompt text */}
           {messageText && (

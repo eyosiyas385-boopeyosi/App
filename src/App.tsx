@@ -419,12 +419,12 @@ export default function App() {
   );
 
   return (
-    <div className="h-dvh overflow-hidden lg:h-auto lg:min-h-dvh lg:overflow-auto bg-black text-white flex flex-col lg:items-center lg:justify-center lg:px-8 lg:py-6">
+    <div className="h-full overflow-hidden lg:h-auto lg:min-h-screen lg:overflow-auto bg-black text-white flex flex-col lg:items-center lg:justify-center lg:px-8 lg:py-6">
       <main className="w-full h-full min-h-0 lg:h-auto lg:flex-none lg:max-w-6xl lg:grid lg:grid-cols-[376px_1fr] lg:gap-10 lg:items-stretch flex flex-col">
-        {/* Left: TECNO HiOS Phone App Replica — locked to screen height so FAB & bottom nav stay permanently visible */}
+        {/* Left: Samsung One UI Phone App Replica — locked to 100% screen height so keypad & bottom tabs stay anchored */}
         <section
-          aria-label="TECNO Offline Dialer"
-          className="flex flex-col h-full min-h-0 max-h-dvh lg:h-[780px] lg:max-h-[780px] lg:rounded-[34px] bg-black lg:border lg:border-white/[0.12] overflow-hidden relative"
+          aria-label="Phone Dialer"
+          className="flex flex-col h-full min-h-0 lg:h-[780px] lg:max-h-[780px] lg:rounded-[34px] bg-black lg:border lg:border-white/[0.12] overflow-hidden relative"
         >
           {/* Exact Android Heads-Up CBE SMS Notification Banner — sits over Recents header above All / Missed Calls, stays visible even after USSD closes */}
           {smsNotification && (
@@ -487,11 +487,11 @@ export default function App() {
             )}
           </div>
 
-          {/* Exact Samsung One UI 3-Tab Text Navigation (Keypad | Recents | Contacts with short white underline) */}
+          {/* Exact Samsung One UI 3-Tab Text Navigation (Keypad | Recents | Contacts with green active text & underline) */}
           {!settingsOpen && (
             <nav
               aria-label="Dialer navigation"
-              className="min-h-[54px] pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shrink-0 bg-black grid grid-cols-3 items-center z-30"
+              className="min-h-[56px] pt-1 pb-[max(env(safe-area-inset-bottom),0.65rem)] shrink-0 bg-black grid grid-cols-3 items-center z-30"
             >
               {(
                 [
@@ -505,19 +505,19 @@ export default function App() {
                   <RippleButton
                     key={tab.id}
                     type="button"
-                    rippleColor="rgba(255, 255, 255, 0.14)"
+                    rippleColor="rgba(36, 200, 100, 0.14)"
                     onClick={() => setActiveTab(tab.id)}
                     className={`h-full flex flex-col items-center justify-center cursor-pointer transition-colors ${
-                      isActive ? 'text-white' : 'text-[#8e8e93] hover:text-zinc-300'
+                      isActive ? 'text-[#24c864]' : 'text-[#c2c2c7] hover:text-white'
                     }`}
                     aria-current={isActive ? 'page' : undefined}
                   >
-                    <span className={`text-[14px] leading-none ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                    <span className={`text-[14.5px] leading-none ${isActive ? 'font-semibold' : 'font-normal'}`}>
                       {tab.label}
                     </span>
                     <span
                       className={`mt-1.5 h-[2px] rounded-full transition-all duration-200 ${
-                        isActive ? 'w-12 bg-white' : 'w-0 bg-transparent'
+                        isActive ? 'w-[54px] bg-[#24c864]' : 'w-0 bg-transparent'
                       }`}
                     />
                   </RippleButton>
@@ -601,6 +601,7 @@ export default function App() {
           onApplyAction={handleApplyUssdAction}
           onCreateMenuForCode={openMenuCreatorForCode}
           onScheduleSms={handleScheduleSms}
+          smsVisible={Boolean(smsNotification)}
           onClose={() => {
             setSession(null);
             setDialInput('');

@@ -106,36 +106,26 @@ export const SmsNotificationBanner: React.FC<SmsNotificationBannerProps> = ({
       style={{
         transform: dragY < 0 ? `translateY(${dragY}px)` : undefined,
       }}
-      className={`absolute inset-x-2.5 top-[max(env(safe-area-inset-top),0.75rem)] lg:top-3.5 z-[70] rounded-[24px] bg-[#1e1e21]/[0.97] backdrop-blur-md border border-white/[0.07] shadow-[0_14px_38px_rgba(0,0,0,0.75)] px-4 pt-2.5 pb-2 text-left select-none ${
+      className={`absolute inset-x-2.5 top-[max(env(safe-area-inset-top),0.5rem)] lg:top-3 z-[70] rounded-[24px] bg-[#1e1e21]/[0.98] backdrop-blur-md border border-white/[0.07] shadow-[0_14px_38px_rgba(0,0,0,0.75)] px-4 pt-2.5 pb-2 text-left select-none ${
         closing ? 'animate-sms-banner-out' : 'animate-sms-banner-in'
       }`}
     >
       {/* Top Samsung Messages mini header row matching video 00:58 & 01:00 */}
-      <div className="flex items-center justify-between gap-2 mb-2">
-        <div className="flex items-center gap-1.5 min-w-0">
-          <SamsungMessagesIcon />
-          <span className="text-[11.5px] text-[#d2d2da] font-normal">Messages</span>
-          <span className="text-[11.5px] text-[#9898a0] tabular-nums">{timeStr}</span>
-          <ChevronDown
-            className={`w-3.5 h-3.5 text-[#9898a0] transition-transform duration-200 ${
-              expanded ? 'rotate-180' : ''
-            }`}
-          />
-        </div>
-
-        <button
-          type="button"
-          onClick={() => setExpanded((prev) => !prev)}
-          aria-label={expanded ? 'Collapse notification' : 'Expand notification'}
-          className="w-6 h-6 -mr-1 rounded-full flex items-center justify-center text-[#b4b4bc] hover:bg-white/10 cursor-pointer"
-        >
-          <ChevronDown
-            className={`w-4 h-4 transition-transform duration-200 ${
-              expanded ? 'rotate-180' : ''
-            }`}
-          />
-        </button>
-      </div>
+      <button
+        type="button"
+        onClick={() => setExpanded((prev) => !prev)}
+        aria-label={expanded ? 'Collapse notification' : 'Expand notification'}
+        className="w-full flex items-center gap-1.5 min-w-0 mb-2 text-left cursor-pointer focus:outline-none"
+      >
+        <SamsungMessagesIcon />
+        <span className="text-[11.5px] text-[#d2d2da] font-normal">Messages</span>
+        <span className="text-[11.5px] text-[#9898a0] tabular-nums">{timeStr}</span>
+        <ChevronDown
+          className={`w-3.5 h-3.5 text-[#9898a0] transition-transform duration-200 ${
+            expanded ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
 
       {/* Contact avatar + Sender + Message Body */}
       <div className="flex items-start gap-3">

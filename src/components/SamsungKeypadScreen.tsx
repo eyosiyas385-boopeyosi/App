@@ -204,8 +204,8 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
     <div className="flex-1 flex flex-col h-full min-h-0 bg-black text-white select-none overflow-hidden">
       {/* Top Area: Either "Phone" header OR live Samsung contact match card(s) */}
       {hasInput && !searchOpen ? (
-        <div className="px-3 pt-[max(env(safe-area-inset-top),1.25rem)] lg:pt-4 pb-1 shrink-0 min-h-[112px] flex flex-col justify-start gap-1.5">
-          {matches.slice(0, 2).map((row) => (
+        <div className="px-3 pt-[max(env(safe-area-inset-top),0.75rem)] lg:pt-4 pb-1 shrink-0 min-h-[76px] max-h-[124px] overflow-hidden flex flex-col justify-start gap-1.5">
+          {matches.slice(0, 1).map((row) => (
             <RippleButton
               key={row.id}
               type="button"
@@ -239,7 +239,7 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
           ))}
         </div>
       ) : (
-        <header className="px-5 pt-[max(env(safe-area-inset-top),1.25rem)] lg:pt-4 pb-2 flex items-center justify-between gap-2 shrink-0 min-h-[54px]">
+        <header className="px-5 pt-[max(env(safe-area-inset-top),0.75rem)] lg:pt-4 pb-2 flex items-center justify-between gap-2 shrink-0 min-h-[56px]">
           {searchOpen ? (
             <div className="flex-1 flex items-center gap-2 bg-[#1c1c20] rounded-full px-3.5 h-10 animate-screen-enter">
               <Search className="w-4 h-4 text-[#9e9ea6] shrink-0" />
@@ -325,12 +325,12 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
       )}
 
       {/* Upper Spacer + "+ Add to Contacts" + Huge Number Display with Samsung Green Caret */}
-      <div className="flex-1 min-h-0 flex flex-col items-center justify-end px-5 pb-[clamp(0.75rem,2dvh,1.75rem)]">
+      <div className="flex-1 min-h-0 flex flex-col items-center justify-end px-5 pb-[clamp(0.75rem,2.2svh,1.75rem)]">
         {hasInput && (
           <button
             type="button"
             onClick={() => onSaveContact(dialInput.trim())}
-            className="mb-3 inline-flex items-center gap-1 text-[14px] font-medium text-[#2bc866] hover:text-[#44dc7d] active:opacity-80 cursor-pointer transition-opacity"
+            className="mb-3 inline-flex items-center gap-1 text-[14px] font-medium text-[#24c864] hover:text-[#44dc7d] active:opacity-80 cursor-pointer transition-opacity"
           >
             <Plus className="w-4 h-4 stroke-[2.2]" />
             <span>Add to Contacts</span>
@@ -345,13 +345,13 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
             value={dialInput}
             onChange={(e) => onDialInputChange(e.target.value)}
             aria-label="Phone number or USSD code"
-            className={`w-full bg-transparent text-center text-white font-normal tracking-tight tabular-nums caret-[#2bc866] focus:outline-none ${displaySize}`}
+            className={`w-full bg-transparent text-center text-white font-normal tracking-tight tabular-nums caret-[#24c864] focus:outline-none ${displaySize}`}
           />
         </div>
       </div>
 
       {/* Samsung One UI 3x4 Borderless Keypad */}
-      <div className="px-4 min-[380px]:px-6 pb-[clamp(0.5rem,1.4dvh,1rem)] shrink-0">
+      <div className="px-4 min-[380px]:px-6 pb-[clamp(0.5rem,1.4svh,1.1rem)] shrink-0">
         <div className="grid grid-cols-3 gap-x-2">
           {KEYPAD_KEYS.map((key) => {
             const isZero = key.digit === '0';
@@ -377,7 +377,7 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
                     : undefined
                 }
                 onContextMenu={(e) => e.preventDefault()}
-                className="h-[clamp(54px,8.2dvh,68px)] rounded-full flex flex-col items-center justify-center active:bg-white/[0.12] transition-colors cursor-pointer"
+                className="h-[clamp(56px,8.5svh,72px)] rounded-full flex flex-col items-center justify-center active:bg-white/[0.12] transition-colors cursor-pointer"
                 aria-label={isZero ? '0, hold for plus' : key.digit}
               >
                 <span
@@ -407,8 +407,8 @@ export const SamsungKeypadScreen: React.FC<SamsungKeypadScreenProps> = ({
           })}
         </div>
 
-        {/* Bottom Call Row matching video 00:07 & 00:19-00:21 */}
-        <div className="mt-[clamp(0.75rem,2dvh,1.35rem)] pb-[clamp(0.25rem,1dvh,0.75rem)] grid grid-cols-[1fr_auto_1fr] items-center">
+        {/* Bottom Call Row matching video 00:06-00:07 */}
+        <div className="mt-[clamp(0.85rem,2.2svh,1.5rem)] pb-[clamp(0.35rem,1.2svh,0.85rem)] grid grid-cols-[1fr_auto_1fr] items-center">
           {/* Left Video Call icon (appears when typing, just like Samsung One UI video 00:19) */}
           <div className="flex justify-center">
             {hasInput && (

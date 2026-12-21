@@ -103,7 +103,7 @@ export const SamsungRecentsScreen: React.FC<SamsungRecentsScreenProps> = ({
   return (
     <div className="flex-1 flex flex-col h-full min-h-0 bg-black text-white relative overflow-hidden">
       {/* Samsung One UI Top Header */}
-      <header className="px-5 pt-[max(env(safe-area-inset-top),1.25rem)] lg:pt-4 pb-2 flex items-center justify-between gap-2 shrink-0 min-h-[54px] bg-black z-20">
+      <header className="px-5 pt-[max(env(safe-area-inset-top),0.75rem)] lg:pt-4 pb-2 flex items-center justify-between gap-2 shrink-0 min-h-[56px] bg-black z-20">
         {searchOpen ? (
           <div className="flex-1 flex items-center gap-2 bg-[#1c1c20] rounded-full px-3.5 h-10 animate-screen-enter">
             <Search className="w-4 h-4 text-[#9e9ea6] shrink-0" />
