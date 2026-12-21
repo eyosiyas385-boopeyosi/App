@@ -5,10 +5,10 @@ import { CallInfoModal } from './components/CallInfoModal';
 import { CallSimulatorModal } from './components/CallSimulatorModal';
 import { ContactDetailModal } from './components/ContactDetailModal';
 import { ContactModal } from './components/ContactModal';
-import { HiOsContactsScreen } from './components/HiOsContactsScreen';
-import { FilledClockIcon, FilledPersonIcon } from './components/HiOsIcons';
-import { HiOsRecentsScreen } from './components/HiOsRecentsScreen';
 import { HiOsSettingsScreen } from './components/HiOsSettingsScreen';
+import { SamsungContactsScreen } from './components/SamsungContactsScreen';
+import { SamsungKeypadScreen } from './components/SamsungKeypadScreen';
+import { SamsungRecentsScreen } from './components/SamsungRecentsScreen';
 import { MenuBuilderPanel } from './components/MenuBuilderPanel';
 import { RippleButton } from './components/RippleButton';
 import { SimProfilesPanel } from './components/SimProfilesPanel';
@@ -41,8 +41,7 @@ type ActiveSession =
 
 export default function App() {
   const [state, setState] = useState<AppState>(() => loadAppState());
-  const [activeTab, setActiveTab] = useState<DialerTab>('recents');
-  const [keypadOpen, setKeypadOpen] = useState(true);
+  const [activeTab, setActiveTab] = useState<DialerTab>('keypad');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [studioTab, setStudioTab] = useState<StudioTab>('menus');
   const [mobileStudioOpen, setMobileStudioOpen] = useState(false);
@@ -393,8 +392,7 @@ export default function App() {
             ussdMenus={state.ussdMenus}
             onTestMenu={(code, sim) => {
               setDialInput(code);
-              setActiveTab('recents');
-              setKeypadOpen(true);
+              setActiveTab('keypad');
               setMobileStudioOpen(false);
               handleDial(code, sim);
             }}
@@ -453,85 +451,78 @@ export default function App() {
                 onResetDefaults={handleResetDefaults}
                 onBack={() => setSettingsOpen(false)}
               />
-            ) : activeTab === 'recents' ? (
-              <HiOsRecentsScreen
-                recents={state.recents}
+            ) : activeTab === 'keypad' ? (
+              <SamsungKeypadScreen
                 contacts={state.contacts}
                 ussdMenus={state.ussdMenus}
                 simProfiles={state.simProfiles}
                 preferences={state.preferences}
                 dialInput={dialInput}
                 onDialInputChange={setDialInput}
-                keypadOpen={keypadOpen}
-                onToggleKeypad={() => setKeypadOpen((o) => !o)}
-                onSetKeypadOpen={setKeypadOpen}
                 onOpenSettings={openSettingsStudio}
+                onOpenStudio={() => openStudioTab('menus')}
+                onDial={handleDial}
+                onWhatsApp={(target) => setWhatsAppTarget(target)}
+                onSaveContact={(phone) => setContactDraft({ phone })}
+              />
+            ) : activeTab === 'recents' ? (
+              <SamsungRecentsScreen
+                recents={state.recents}
+                contacts={state.contacts}
+                onOpenSettings={openSettingsStudio}
+                onOpenStudio={() => openStudioTab('menus')}
                 onDial={handleDial}
                 onWhatsApp={(target) => setWhatsAppTarget(target)}
                 onOpenInfo={(rec) => setSelectedRecent(rec)}
                 onSaveContact={(phone) => setContactDraft({ phone })}
               />
             ) : (
-              <HiOsContactsScreen
+              <SamsungContactsScreen
                 contacts={state.contacts}
                 onOpenSettings={openSettingsStudio}
+                onOpenStudio={() => openStudioTab('menus')}
                 onAddContact={() => setContactDraft({})}
                 onOpenContact={(contact) => setSelectedContactId(contact.id)}
-                onToggleFavorite={(id) =>
-                  setState((prev) => ({
-                    ...prev,
-                    contacts: prev.contacts.map((c) =>
-                      c.id === id ? { ...c, favorite: !c.favorite } : c
-                    ),
-                  }))
-                }
               />
             )}
           </div>
 
-          {/* Exact TECNO HiOS 2-Tab Bottom Navigation (hidden inside Settings screen just like video 00:39) */}
+          {/* Exact Samsung One UI 3-Tab Text Navigation (Keypad | Recents | Contacts with short white underline) */}
           {!settingsOpen && (
             <nav
               aria-label="Dialer navigation"
-              className="min-h-[60px] pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shrink-0 bg-black border-t border-white/[0.08] grid grid-cols-2 items-center z-30"
+              className="min-h-[54px] pt-1 pb-[max(env(safe-area-inset-bottom),0.5rem)] shrink-0 bg-black grid grid-cols-3 items-center z-30"
             >
-              <RippleButton
-                type="button"
-                rippleColor="rgba(43, 127, 255, 0.2)"
-                onClick={() => setActiveTab('recents')}
-                className={`h-full flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                  activeTab === 'recents'
-                    ? 'text-[#2b7fff]'
-                    : 'text-[#8e8e93] hover:text-zinc-300'
-                }`}
-                aria-current={activeTab === 'recents' ? 'page' : undefined}
-              >
-                <span className={activeTab === 'recents' ? 'animate-nav-pop inline-flex' : 'inline-flex'}>
-                  <FilledClockIcon className="w-[23px] h-[23px]" />
-                </span>
-                <span className="text-[10px] font-medium leading-none mt-0.5">
-                  Recents
-                </span>
-              </RippleButton>
-
-              <RippleButton
-                type="button"
-                rippleColor="rgba(43, 127, 255, 0.2)"
-                onClick={() => setActiveTab('contacts')}
-                className={`h-full flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer ${
-                  activeTab === 'contacts'
-                    ? 'text-[#2b7fff]'
-                    : 'text-[#8e8e93] hover:text-zinc-300'
-                }`}
-                aria-current={activeTab === 'contacts' ? 'page' : undefined}
-              >
-                <span className={activeTab === 'contacts' ? 'animate-nav-pop inline-flex' : 'inline-flex'}>
-                  <FilledPersonIcon className="w-[23px] h-[23px]" />
-                </span>
-                <span className="text-[10px] font-medium leading-none mt-0.5">
-                  Contacts
-                </span>
-              </RippleButton>
+              {(
+                [
+                  { id: 'keypad', label: 'Keypad' },
+                  { id: 'recents', label: 'Recents' },
+                  { id: 'contacts', label: 'Contacts' },
+                ] as Array<{ id: DialerTab; label: string }>
+              ).map((tab) => {
+                const isActive = activeTab === tab.id;
+                return (
+                  <RippleButton
+                    key={tab.id}
+                    type="button"
+                    rippleColor="rgba(255, 255, 255, 0.14)"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`h-full flex flex-col items-center justify-center cursor-pointer transition-colors ${
+                      isActive ? 'text-white' : 'text-[#8e8e93] hover:text-zinc-300'
+                    }`}
+                    aria-current={isActive ? 'page' : undefined}
+                  >
+                    <span className={`text-[14px] leading-none ${isActive ? 'font-semibold' : 'font-medium'}`}>
+                      {tab.label}
+                    </span>
+                    <span
+                      className={`mt-1.5 h-[2px] rounded-full transition-all duration-200 ${
+                        isActive ? 'w-12 bg-white' : 'w-0 bg-transparent'
+                      }`}
+                    />
+                  </RippleButton>
+                );
+              })}
             </nav>
           )}
         </section>

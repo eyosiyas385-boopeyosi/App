@@ -1,6 +1,6 @@
 export type SimSlot = 1 | 2;
 
-export type DialerTab = 'recents' | 'contacts';
+export type DialerTab = 'keypad' | 'recents' | 'contacts';
 
 export type RecentsFilter = 'all' | 'missed';
 

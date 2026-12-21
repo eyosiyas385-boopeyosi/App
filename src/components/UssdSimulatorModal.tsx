@@ -43,17 +43,6 @@ function generateFakeRef(): string {
   return s;
 }
 
-/** Exact two-dot rotating white orbital loader matching TECNO HiOS USSD */
-const TwoDotLoader: React.FC = () => (
-  <div
-    className="relative w-8 h-8 shrink-0 animate-two-dot-spin"
-    aria-hidden="true"
-  >
-    <span className="absolute top-[2px] left-1/2 -translate-x-1/2 w-[7px] h-[7px] rounded-full bg-[#e4e4e7]" />
-    <span className="absolute bottom-[2px] left-1/2 -translate-x-1/2 w-[7px] h-[7px] rounded-full bg-[#e4e4e7]" />
-  </div>
-);
-
 export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   code,
   simSlot,
@@ -65,7 +54,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   onScheduleSms,
   onClose,
 }) => {
-  const [phase, setPhase] = useState<'loading' | 'active' | 'unknown'>('loading');
+  const [phase, setPhase] = useState<'loading' | 'gap' | 'active' | 'unknown'>('loading');
   const [menu, setMenu] = useState<UssdMenu | null>(null);
   const [stack, setStack] = useState<HistoryFrame[]>([]);
   const [reply, setReply] = useState('');
@@ -172,23 +161,33 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       extraVars: sessionVars,
     });
 
-  /** Show realistic "USSD code running..." bottom card between steps */
+  /** Between steps on Samsung One UI, the popup briefly clears to the bare keypad (~1s) before showing the next white dialog */
   const transitionWithDelay = (delayMs: number, applyNext: () => void) => {
     if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current);
-    setPhase('loading');
+    setPhase('gap');
     pendingTimerRef.current = window.setTimeout(() => {
       applyNext();
       setPhase('active');
     }, delayMs);
   };
 
-  /** Schedule exact Android heads-up CBE SMS banner (3.5s after transfer dialog appears, matching video 00:48 -> 00:52) */
-  const scheduleFakeSms = (totalStr: string, recipName: string) => {
-    onScheduleSms(
-      'CBE',
-      `Dear Yared Alemu Tadesse You have transferred ETB ${totalStr} to ${recipName} (offline simulation).`,
-      3500
-    );
+  /** Schedule exact Samsung One UI Messages CBE SMS banner (3.0s after transfer completion dialog, matching video 00:55 -> 00:58) */
+  const scheduleFakeSms = (params: {
+    amountRaw: string;
+    totalStr: string;
+    recipName: string;
+    recipLast4: string;
+    newBalance: number;
+    refCode: string;
+  }) => {
+    const amtNum = Number(params.amountRaw.replace(/[^\d.]/g, '')) || 0;
+    const formattedAmt = amtNum.toFixed(2);
+    const formattedBal = Math.max(0, params.newBalance).toLocaleString('en-US', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    });
+    const receiptBody = `Dear Yared Alemu Tadesse You have successfully transferred ETB ${formattedAmt} from account 1********0421 to account 1********${params.recipLast4} (${params.recipName}). Service charge of ETB 0.50 and VAT(15%) of ETB 0.08 and Disaster Recovery(5%) of 0.03 with total of ETB ${params.totalStr}. Your current balance is ETB ${formattedBal}. Thanks for Banking with CBE. Ref ${params.refCode} (offline demo).`;
+    onScheduleSms('CBE', receiptBody, 3000);
   };
 
   const handleSelectOption = (key: string) => {
@@ -223,7 +222,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       }));
     }
 
-    const delay = menu.code === '*889#' ? 1450 : 1200;
+    const delay = menu.code === '*889#' ? 1050 : 850;
     transitionWithDelay(delay, () => {
       if (opt.nextNodeId && menu.nodes[opt.nextNodeId]) {
         setStack((prev) => [
@@ -272,7 +271,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         }
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(1700, () => {
+        transitionWithDelay(1100, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: '****' },
@@ -296,7 +295,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(1650, () => {
+        transitionWithDelay(1050, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value },
@@ -325,7 +324,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(1400, () => {
+        transitionWithDelay(950, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value, lastAmount: parsed },
@@ -338,7 +337,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         setSessionVars((prev) => ({ ...prev, remark: value }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(1400, () => {
+        transitionWithDelay(950, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value },
@@ -353,9 +352,10 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
           return;
         }
         const amountToDeduct = sessionVars.amountRaw;
+        const parsedAmt = Number(amountToDeduct.replace(/[^\d.]/g, '')) || 0;
         const res = currentNode.action
           ? onApplyAction(simSlot, currentNode.action, amountToDeduct)
-          : { ok: true, amount: Number(amountToDeduct) };
+          : { ok: true, amount: parsedAmt };
         if (!res.ok) {
           setErrorMsg(res.error ?? 'Insufficient balance.');
           return;
@@ -363,15 +363,24 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
         const newRef = generateFakeRef();
         const totalStr = sessionVars.total;
         const recipName = sessionVars.recipientName;
+        const recipLast4 = sessionVars.recipientLast4;
+        const nextBalance = Number((bankProfile.balance - parsedAmt).toFixed(2));
         setSessionVars((prev) => ({ ...prev, refCode: newRef }));
         setErrorMsg(null);
         setReply('');
-        transitionWithDelay(2100, () => {
+        transitionWithDelay(1350, () => {
           setStack((prev) => [
             ...prev,
             { nodeId: currentNode.nextNodeId!, lastInput: value, lastAmount: res.amount },
           ]);
-          scheduleFakeSms(totalStr, recipName);
+          scheduleFakeSms({
+            amountRaw: amountToDeduct,
+            totalStr,
+            recipName,
+            recipLast4,
+            newBalance: nextBalance,
+            refCode: newRef,
+          });
         });
         return;
       }
@@ -399,19 +408,32 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     }
   };
 
-  // Loading state: exact bottom-anchored card with two rotating white dots, clears 3-button nav bar & gesture pill
+  // Between-step blank gap matching Samsung One UI video (00:17, 00:20, 00:22, 00:48, 00:54)
+  if (phase === 'gap') {
+    return (
+      <div
+        className="fixed inset-0 z-50 bg-transparent pointer-events-auto"
+        aria-hidden="true"
+      />
+    );
+  }
+
+  // Loading state: exact Samsung One UI WHITE rounded centered card with thin circular spinner (initial dial only)
   if (phase === 'loading') {
     return (
       <div
-        className="fixed inset-0 z-50 bg-black/55 flex items-end justify-center px-3.5 pb-[max(env(safe-area-inset-bottom),1.75rem)]"
-        style={kbInset > 0 ? { paddingBottom: kbInset + 16 } : undefined}
+        className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center px-5"
+        style={kbInset > 0 ? { paddingBottom: kbInset } : undefined}
         role="dialog"
         aria-modal="true"
         aria-label="USSD code running"
       >
-        <div className="w-full max-w-[368px] rounded-[28px] bg-[#1c1c1e] px-6 py-7 flex items-center gap-6 animate-ussd-enter">
-          <TwoDotLoader />
-          <span className="text-[16.5px] font-normal text-[#d8d8de] tracking-[-0.01em]">
+        <div className="w-full max-w-[356px] rounded-[24px] bg-[#f9f9fb] px-5 py-4 flex items-center gap-4 shadow-[0_18px_48px_rgba(0,0,0,0.4)] animate-ussd-enter">
+          <div
+            className="w-7 h-7 rounded-full border-[2.2px] border-[#3d8699]/20 border-t-[#3d8699] animate-spin shrink-0"
+            aria-hidden="true"
+          />
+          <span className="text-[15px] font-normal text-[#222225] tracking-[-0.01em]">
             USSD code running...
           </span>
         </div>
@@ -421,15 +443,15 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
 
   const messageText =
     phase === 'unknown'
-      ? `Connection problem or invalid MMI code.\n\nNo offline menu is set for "${code}".`
+      ? `Invalid code.\n\nNo offline menu is set for "${code}".`
       : currentNode
       ? renderText(currentFrame?.overrideMessage ?? currentNode.message).trim()
       : '';
 
-  // Active / Result Dialog: exact wide matte dark card matching screenshot proportions, soft gray text, wide blue underline & Cancel | Send
+  // Active / Result Dialog: exact Samsung One UI WHITE card with dark text, teal-green underline & slate-blue Cancel | Send footer
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/55 flex items-center justify-center px-3.5 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
+      className="fixed inset-0 z-50 bg-black/45 flex items-center justify-center px-4 pt-[max(env(safe-area-inset-top),0.75rem)] pb-[max(env(safe-area-inset-bottom),0.75rem)]"
       style={
         kbInset > 0
           ? {
@@ -444,20 +466,20 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
     >
       <form
         onSubmit={handleSubmit}
-        className="w-full max-w-[368px] rounded-[28px] bg-[#1c1c1e] overflow-hidden animate-ussd-enter shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
+        className="w-full max-w-[356px] rounded-[26px] bg-[#f9f9fb] text-[#222225] overflow-hidden animate-ussd-enter shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)]"
       >
         <div
           key={`${currentFrame?.nodeId ?? 'unknown'}-${currentFrame?.lastInput ?? ''}`}
-          className="px-[22px] pt-[24px] pb-[14px] max-h-[58dvh] overflow-y-auto dialer-scroll animate-ussd-page"
+          className="px-6 pt-5 pb-2.5 max-h-[58dvh] overflow-y-auto dialer-scroll animate-ussd-page"
         >
-          {/* Optional prompt text */}
+          {/* Prompt text */}
           {messageText && (
-            <p className="text-[16.5px] leading-[1.32] text-[#b9b9c0] whitespace-pre-line font-normal">
+            <p className="text-[15px] leading-[1.35] text-[#222225] whitespace-pre-line font-normal">
               {messageText}
             </p>
           )}
 
-          {/* Plain unboxed numbered menu lines matching native TECNO HiOS USSD popup — also tappable! */}
+          {/* Plain unboxed numbered menu lines matching Samsung One UI USSD popup — also tappable! */}
           {hasInteractiveInput &&
             currentNode?.inputMode === 'menu' &&
             currentNode.options &&
@@ -467,9 +489,9 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                   <RippleButton
                     key={opt.key}
                     type="button"
-                    rippleColor="rgba(74, 158, 255, 0.16)"
+                    rippleColor="rgba(31, 138, 150, 0.14)"
                     onClick={() => handleSelectOption(opt.key)}
-                    className="w-full text-left text-[16.5px] leading-[1.32] text-[#b9b9c0] hover:bg-white/[0.05] rounded px-1.5 -mx-1.5 py-0 transition-colors cursor-pointer font-normal"
+                    className="w-full text-left text-[15px] leading-[1.35] text-[#222225] hover:bg-black/[0.04] rounded px-1.5 -mx-1.5 py-0 transition-colors cursor-pointer font-normal"
                   >
                     {opt.key}:{renderText(opt.label)}
                   </RippleButton>
@@ -477,9 +499,9 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
               </div>
             )}
 
-          {/* Wide thin blue-underlined Android reply input matching tight video spacing */}
+          {/* Teal-green underline Android reply input matching video 00:12-00:55 */}
           {hasInteractiveInput && (
-            <div className="mt-1.5 -mx-[5px]">
+            <div className="mt-1.5">
               <input
                 ref={inputRef}
                 type="text"
@@ -494,68 +516,68 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                     : ''
                 }
                 aria-label="USSD reply"
-                className="w-full bg-transparent border-b-[1.5px] border-[#3d8ef7] px-[5px] pt-0.5 pb-1 text-[16.5px] leading-[1.2] text-[#e8e8ed] caret-[#3d8ef7] placeholder:text-zinc-500 focus:outline-none"
+                className="w-full bg-transparent border-b-[1.5px] border-[#1f8a96] px-0.5 pt-0.5 pb-1 text-[16px] leading-[1.2] text-[#111114] caret-[#1f8a96] placeholder:text-zinc-400 focus:outline-none"
               />
             </div>
           )}
 
           {errorMsg && (
-            <p className="mt-2.5 text-[12.5px] text-[#f05252]" role="alert">
+            <p className="mt-2 text-[12.5px] text-[#d93025]" role="alert">
               {errorMsg}
             </p>
           )}
         </div>
 
-        {/* Equal-width centered blue Cancel | Send footer matching screenshot */}
+        {/* Equal-width centered slate-blue Cancel | Send footer matching video 00:12-00:55 */}
         {hasInteractiveInput ? (
-          <div className="px-2 pb-[16px] pt-[10px] grid grid-cols-[1fr_1px_1fr] items-center">
+          <div className="px-3 pb-3 pt-1.5 grid grid-cols-[1fr_1px_1fr] items-center">
             <RippleButton
               type="button"
-              rippleColor="rgba(74, 158, 255, 0.2)"
+              rippleColor="rgba(50, 111, 168, 0.14)"
               onClick={onClose}
-              className="h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               Cancel
             </RippleButton>
-            <div className="h-[18px] bg-white/[0.16]" aria-hidden="true" />
+            <div className="h-[18px] bg-black/[0.14]" aria-hidden="true" />
             <RippleButton
               type="submit"
-              rippleColor="rgba(74, 158, 255, 0.2)"
-              className="h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              rippleColor="rgba(50, 111, 168, 0.14)"
+              className="h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               Send
             </RippleButton>
           </div>
         ) : phase === 'unknown' ? (
-          <div className="px-2 pb-[16px] pt-[10px] grid grid-cols-[1fr_1px_1fr] items-center">
+          <div className="px-3 pb-3 pt-1.5 grid grid-cols-[1fr_1px_1fr] items-center">
             <RippleButton
               type="button"
-              rippleColor="rgba(74, 158, 255, 0.2)"
+              rippleColor="rgba(50, 111, 168, 0.14)"
               onClick={onClose}
-              className="h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               OK
             </RippleButton>
-            <div className="h-[18px] bg-white/[0.16]" aria-hidden="true" />
+            <div className="h-[18px] bg-black/[0.14]" aria-hidden="true" />
             <RippleButton
               type="button"
-              rippleColor="rgba(74, 158, 255, 0.2)"
+              rippleColor="rgba(50, 111, 168, 0.14)"
               onClick={() => {
                 onClose();
                 onCreateMenuForCode(code.trim());
               }}
-              className="h-[46px] text-[16px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="h-10 text-[15px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               Create Menu
             </RippleButton>
           </div>
         ) : (
-          <div className="px-4 pb-[16px] pt-[10px] flex justify-center">
+          <div className="px-5 pb-3 pt-1.5 flex justify-center">
             <RippleButton
               type="button"
-              rippleColor="rgba(74, 158, 255, 0.2)"
+              rippleColor="rgba(50, 111, 168, 0.14)"
               onClick={onClose}
-              className="w-full h-[46px] text-[17.5px] font-medium text-[#4a9eff] hover:bg-white/[0.05] rounded-xl transition-colors cursor-pointer"
+              className="w-full h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               OK
             </RippleButton>

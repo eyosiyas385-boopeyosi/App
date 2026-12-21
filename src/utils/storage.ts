@@ -122,6 +122,44 @@ export function formatFullDateTime(timestamp: number): string {
   });
 }
 
+/** Samsung One UI 24-hour time (e.g. 13:40, 09:52) */
+export function formatSamsung24hTime(timestamp: number): string {
+  const d = new Date(timestamp);
+  const hh = String(d.getHours()).padStart(2, '0');
+  const mm = String(d.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+/** Samsung One UI Recents date group label (Today / Yesterday / Older) */
+export function getDateGroupLabel(timestamp: number): 'Today' | 'Yesterday' | 'Older' {
+  const d = new Date(timestamp);
+  const now = new Date();
+  const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const yesterdayStart = todayStart - 86400000;
+  if (d.getTime() >= todayStart) return 'Today';
+  if (d.getTime() >= yesterdayStart) return 'Yesterday';
+  return 'Older';
+}
+
+const SAMSUNG_AVATAR_COLORS = [
+  '#93c54b', // lime green
+  '#56c2c6', // soft cyan
+  '#b48cf2', // soft violet
+  '#f08a7e', // salmon coral
+  '#f5b041', // warm amber
+  '#64b5f6', // sky blue
+  '#81c784', // mint green
+  '#e57373', // dusty rose
+];
+
+export function getAvatarColor(seed: string): string {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) {
+    hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  }
+  return SAMSUNG_AVATAR_COLORS[hash % SAMSUNG_AVATAR_COLORS.length];
+}
+
 export function matchesT9(text: string, query: string): boolean {
   const q = query.trim().toLowerCase();
   if (!q) return false;
