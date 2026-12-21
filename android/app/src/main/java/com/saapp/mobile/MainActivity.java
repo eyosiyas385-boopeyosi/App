@@ -1,8 +1,12 @@
 package com.saapp.mobile;
 
 import android.graphics.Color;
+import android.media.Ringtone;
+import android.media.RingtoneManager;
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebView;
 import androidx.activity.EdgeToEdge;
 import androidx.activity.SystemBarStyle;
@@ -25,6 +29,10 @@ public class MainActivity extends BridgeActivity {
             SystemBarStyle.dark(Color.BLACK)
         );
         super.onCreate(savedInstanceState);
+
+        if (getBridge() != null && getBridge().getWebView() != null) {
+            getBridge().getWebView().addJavascriptInterface(new NotificationSoundBridge(), "AndroidNotify");
+        }
 
         WindowInsetsControllerCompat controller =
             WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
@@ -73,6 +81,22 @@ public class MainActivity extends BridgeActivity {
         String js = "document.documentElement.style.setProperty('--ime-inset','" + imeDp + "px');"
             + "window.dispatchEvent(new CustomEvent('android-ime-inset',{detail:" + imeDp + "}));";
         webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
+    private class NotificationSoundBridge {
+        @JavascriptInterface
+        public boolean play() {
+            try {
+                Uri uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION);
+                if (uri == null) return false;
+                Ringtone ringtone = RingtoneManager.getRingtone(getApplicationContext(), uri);
+                if (ringtone == null) return false;
+                ringtone.play();
+                return true;
+            } catch (Exception e) {
+                return false;
+            }
+        }
     }
 }
 

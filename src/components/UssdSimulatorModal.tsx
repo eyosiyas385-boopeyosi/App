@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { renderTemplate } from '../data/defaults';
 import { BankProfile, SimProfile, SimSlot, UssdAction, UssdMenu, UssdNode } from '../types/dialer';
+import { unlockAudio } from '../utils/dtmf';
 import { RippleButton } from './RippleButton';
 
 interface UssdSimulatorModalProps {
@@ -277,6 +278,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
   const handleSubmit = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (phase !== 'active' || !menu || !currentNode) return;
+    unlockAudio();
     const value = reply.trim();
     if (!value) {
       setErrorMsg('Enter a value.');
@@ -466,38 +468,49 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
       ? renderText(currentFrame?.overrideMessage ?? currentNode.message).trim()
       : '';
 
-  // Active / Gap / Result Dialog: keep the input mounted & focused during 'gap' so the Android keyboard stays rock-solid open between steps!
+  // Active / Gap / Result Dialog: keep the input mounted & focused during 'gap' so the Android keyboard stays open,
+  // and reserve keyboard clearance on mobile even when Android WebView does not report IME height.
+  const useMeasuredKb = kbInset > 0;
+  const reserveFallbackKb = hasInteractiveInput && !useMeasuredKb;
+  const dialogMaxHeight = hasInteractiveInput
+    ? smsVisible
+      ? 'max-h-[calc(46svh-7.5rem)] lg:max-h-[58vh]'
+      : 'max-h-[calc(47svh-1.25rem)] lg:max-h-[58vh]'
+    : 'max-h-[62svh]';
+
   return (
     <div
-      className={`fixed inset-0 z-50 flex items-center justify-center px-4 ${
-        isGap ? 'bg-transparent' : 'bg-black/45'
-      }`}
-      style={{
-        paddingTop: smsVisible
-          ? 'max(env(safe-area-inset-top), 9.25rem)'
-          : 'max(env(safe-area-inset-top), 1rem)',
-        paddingBottom:
-          kbInset > 0
-            ? kbInset + 10
-            : 'max(env(safe-area-inset-bottom), 1rem)',
-      }}
+      className={`fixed inset-0 z-50 flex justify-center px-4 ${
+        hasInteractiveInput ? 'items-end lg:items-center' : 'items-center'
+      } ${
+        smsVisible
+          ? 'pt-[max(env(safe-area-inset-top),8rem)] lg:pt-4'
+          : 'pt-[max(env(safe-area-inset-top),0.75rem)] lg:pt-4'
+      } ${
+        reserveFallbackKb
+          ? 'pb-[46svh] lg:pb-4'
+          : !useMeasuredKb
+          ? 'pb-[max(env(safe-area-inset-bottom),1rem)] lg:pb-4'
+          : ''
+      } ${isGap ? 'bg-transparent' : 'bg-black/45'}`}
+      style={useMeasuredKb ? { paddingBottom: kbInset + 14 } : undefined}
       role="dialog"
       aria-modal="true"
       aria-label="USSD response dialog"
     >
       <form
         onSubmit={handleSubmit}
-        className={`w-full max-w-[356px] rounded-[26px] bg-[#f9f9fb] text-[#222225] overflow-hidden shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)] ${
+        className={`w-full max-w-[356px] rounded-[24px] bg-[#f9f9fb] text-[#222225] overflow-hidden shadow-[0_24px_60px_-16px_rgba(0,0,0,0.5)] ${
           isGap ? 'opacity-0 pointer-events-none' : 'opacity-100 animate-ussd-enter'
         }`}
       >
         <div
           key={`${currentFrame?.nodeId ?? 'unknown'}-${currentFrame?.lastInput ?? ''}`}
-          className="px-6 pt-5 pb-2 max-h-[54svh] overflow-y-auto dialer-scroll"
+          className={`px-5 pt-4 pb-1.5 overflow-y-auto dialer-scroll ${dialogMaxHeight}`}
         >
           {/* Prompt text */}
           {messageText && (
-            <p className="text-[15px] leading-[1.35] text-[#222225] whitespace-pre-line font-normal">
+            <p className="text-[14px] leading-[1.3] text-[#222225] whitespace-pre-line font-normal">
               {messageText}
             </p>
           )}
@@ -514,7 +527,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                     type="button"
                     rippleColor="rgba(31, 138, 150, 0.14)"
                     onClick={() => handleSelectOption(opt.key)}
-                    className="w-full text-left text-[15px] leading-[1.35] text-[#222225] hover:bg-black/[0.04] rounded px-1.5 -mx-1.5 py-0 transition-colors cursor-pointer font-normal"
+                    className="w-full text-left text-[14px] leading-[1.3] text-[#222225] hover:bg-black/[0.04] rounded px-1.5 -mx-1.5 py-0 transition-colors cursor-pointer font-normal"
                   >
                     {opt.key}:{renderText(opt.label)}
                   </RippleButton>
@@ -524,7 +537,7 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
 
           {/* Teal-green underline Android reply input matching video 00:12-00:55 */}
           {hasInteractiveInput && (
-            <div className="mt-1.5">
+            <div className="mt-1">
               <input
                 ref={inputRef}
                 type="text"
@@ -539,13 +552,13 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                     : ''
                 }
                 aria-label="USSD reply"
-                className="w-full bg-transparent border-b-[1.5px] border-[#1f8a96] px-0.5 pt-0.5 pb-1 text-[16px] leading-[1.2] text-[#111114] caret-[#1f8a96] placeholder:text-zinc-400 focus:outline-none"
+                className="w-full bg-transparent border-b-[1.5px] border-[#1f8a96] px-0.5 pt-0.5 pb-1 text-[15.5px] leading-[1.2] text-[#111114] caret-[#1f8a96] placeholder:text-zinc-400 focus:outline-none"
               />
             </div>
           )}
 
           {errorMsg && (
-            <p className="mt-2 text-[12.5px] text-[#d93025]" role="alert">
+            <p className="mt-1.5 text-[12px] text-[#d93025]" role="alert">
               {errorMsg}
             </p>
           )}
@@ -553,35 +566,35 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
 
         {/* Equal-width centered slate-blue Cancel | Send footer matching video 00:12-00:55 */}
         {hasInteractiveInput ? (
-          <div className="px-3 pb-3 pt-1.5 grid grid-cols-[1fr_1px_1fr] items-center">
+          <div className="px-2.5 pb-2 pt-1 grid grid-cols-[1fr_1px_1fr] items-center">
             <RippleButton
               type="button"
               rippleColor="rgba(50, 111, 168, 0.14)"
               onClick={onClose}
-              className="h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
+              className="h-9 text-[15px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               Cancel
             </RippleButton>
-            <div className="h-[18px] bg-black/[0.14]" aria-hidden="true" />
+            <div className="h-[16px] bg-black/[0.14]" aria-hidden="true" />
             <RippleButton
               type="submit"
               rippleColor="rgba(50, 111, 168, 0.14)"
-              className="h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
+              className="h-9 text-[15px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               Send
             </RippleButton>
           </div>
         ) : phase === 'unknown' ? (
-          <div className="px-3 pb-3 pt-1.5 grid grid-cols-[1fr_1px_1fr] items-center">
+          <div className="px-2.5 pb-2 pt-1 grid grid-cols-[1fr_1px_1fr] items-center">
             <RippleButton
               type="button"
               rippleColor="rgba(50, 111, 168, 0.14)"
               onClick={onClose}
-              className="h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
+              className="h-9 text-[15px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               OK
             </RippleButton>
-            <div className="h-[18px] bg-black/[0.14]" aria-hidden="true" />
+            <div className="h-[16px] bg-black/[0.14]" aria-hidden="true" />
             <RippleButton
               type="button"
               rippleColor="rgba(50, 111, 168, 0.14)"
@@ -589,18 +602,18 @@ export const UssdSimulatorModal: React.FC<UssdSimulatorModalProps> = ({
                 onClose();
                 onCreateMenuForCode(code.trim());
               }}
-              className="h-10 text-[15px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
+              className="h-9 text-[14.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               Create Menu
             </RippleButton>
           </div>
         ) : (
-          <div className="px-5 pb-3 pt-1.5 flex justify-center">
+          <div className="px-5 pb-2.5 pt-1 flex justify-center">
             <RippleButton
               type="button"
               rippleColor="rgba(50, 111, 168, 0.14)"
               onClick={onClose}
-              className="w-full h-10 text-[15.5px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
+              className="w-full h-9 text-[15px] font-medium text-[#326fa8] hover:bg-black/[0.04] rounded-full transition-colors cursor-pointer"
             >
               OK
             </RippleButton>

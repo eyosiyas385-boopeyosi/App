@@ -32,6 +32,7 @@ import {
   UssdAction,
   UssdMenu,
 } from './types/dialer';
+import { playNotificationSound, triggerHaptic, unlockAudio } from './utils/dtmf';
 import { loadAppState, saveAppState } from './utils/storage';
 
 type ActiveSession =
@@ -65,7 +66,13 @@ export default function App() {
     };
   }, []);
 
+  const vibrateRef = useRef(state.preferences.vibrate);
+  useEffect(() => {
+    vibrateRef.current = state.preferences.vibrate;
+  }, [state.preferences.vibrate]);
+
   const handleScheduleSms = useCallback((sender: string, body: string, delayMs: number) => {
+    unlockAudio();
     if (smsDelayTimerRef.current) window.clearTimeout(smsDelayTimerRef.current);
     smsDelayTimerRef.current = window.setTimeout(() => {
       setSmsNotification({
@@ -73,6 +80,8 @@ export default function App() {
         sender,
         body,
       });
+      playNotificationSound();
+      if (vibrateRef.current) triggerHaptic(40);
     }, delayMs);
   }, []);
 
